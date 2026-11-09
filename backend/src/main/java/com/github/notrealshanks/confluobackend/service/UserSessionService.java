@@ -6,6 +6,7 @@ import java.util.Base64;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -48,6 +49,7 @@ public class UserSessionService {
     private final String cookieSameSiteConfig;
     private final String frontendUrl;
 
+    @Autowired
     public UserSessionService(
             UserSessionRepository userSessionRepository,
             UserRepository userRepository,
