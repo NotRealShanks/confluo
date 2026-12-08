@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useRef, useEffect } from "react";
 import { Link, useNavigate } from "react-router";
 import AppShell from "../components/AppShell";
 import RoleBadge from "../components/RoleBadge";
@@ -20,9 +20,21 @@ import {
   AlertTriangle,
   Trash2,
   X,
+  LayoutGrid,
+  List,
+  Sparkles,
 } from "lucide-react";
 
 type ProjectFilter = "all" | "recent" | "mine" | "shared";
+type ViewMode = "grid" | "list";
+
+const QUICK_TEMPLATES = [
+  { id: "react-ts", label: "React + TS" },
+  { id: "python", label: "Python 3" },
+  { id: "cpp", label: "C++20" },
+  { id: "rust", label: "Rust" },
+  { id: "html-css-js", label: "HTML / CSS / JS" },
+];
 
 export default function Home() {
   const navigate = useNavigate();
@@ -30,6 +42,23 @@ export default function Home() {
   const { state, reload, removeProject } = useProjects();
   const [filter, setFilter] = useState<ProjectFilter>("all");
   const [searchQuery, setSearchQuery] = useState("");
+  const [viewMode, setViewMode] = useState<ViewMode>("grid");
+  const searchInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (
+        e.key === "/" &&
+        document.activeElement?.tagName !== "INPUT" &&
+        document.activeElement?.tagName !== "TEXTAREA"
+      ) {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   // Delete project state
   const [deleteTarget, setDeleteTarget] = useState<Project | null>(null);
@@ -122,8 +151,31 @@ export default function Home() {
         </Link>
       </div>
 
+      {/* Quick-Start Templates Strip */}
+      <div className="mt-6 rounded-xl border border-[#27272a] bg-[#121214]/70 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2 font-mono text-[11px] text-[#a1a1aa]">
+          <Sparkles size={13} className="text-indigo-400" />
+          <span>Quick-start workspace:</span>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {QUICK_TEMPLATES.map((tpl) => {
+            const templateMeta = getTemplateById(tpl.id);
+            return (
+              <Link
+                key={tpl.id}
+                to={`/projects/new?template=${tpl.id}`}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#27272a] bg-[#09090b] px-2.5 py-1 font-mono text-[11px] text-zinc-300 hover:border-zinc-500 hover:text-white transition-colors"
+              >
+                <TemplateIcon icon={templateMeta.icon} className="h-3.5 w-3.5" />
+                <span>{tpl.label}</span>
+              </Link>
+            );
+          })}
+        </div>
+      </div>
+
       {/* Filter and Search Bar */}
-      <div className="mt-8 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
+      <div className="mt-6 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
         {/* Filter Pills */}
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 font-mono text-xs">
           <button
@@ -172,27 +224,57 @@ export default function Home() {
           </button>
         </div>
 
-        {/* Search Input */}
-        <div className="relative w-full md:w-72">
-          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#71717a]" />
-          <input
-            type="text"
-            placeholder="Search projects by title…"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full rounded-lg border border-[#27272a] bg-[#121214] pl-9 pr-14 py-1.5 font-mono text-xs text-[#f4f4f5] placeholder-[#71717a] focus:border-zinc-500 focus:outline-none transition-colors"
-          />
-          {searchQuery && (
+        {/* Search Input & View Toggle */}
+        <div className="flex items-center gap-2 w-full md:w-auto">
+          <div className="relative flex-1 md:w-72">
+            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#71717a]" />
+            <input
+              ref={searchInputRef}
+              type="text"
+              placeholder="Search projects by title…"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full rounded-lg border border-[#27272a] bg-[#121214] pl-9 pr-14 py-1.5 font-mono text-xs text-[#f4f4f5] placeholder-[#71717a] focus:border-zinc-500 focus:outline-none transition-colors"
+            />
+            {searchQuery ? (
+              <button
+                type="button"
+                aria-label="CLEAR"
+                onClick={() => setSearchQuery("")}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-mono font-semibold text-zinc-400 hover:text-white flex items-center gap-0.5"
+              >
+                <X size={11} />
+                <span>CLEAR</span>
+              </button>
+            ) : (
+              <kbd className="hidden sm:inline-block absolute right-2.5 top-1/2 -translate-y-1/2 rounded border border-[#27272a] bg-[#18181b] px-1.5 py-0.2 font-mono text-[10px] text-zinc-500">
+                /
+              </kbd>
+            )}
+          </div>
+
+          <div className="inline-flex items-center rounded-lg border border-[#27272a] bg-[#121214] p-0.5" role="group" aria-label="View mode">
             <button
               type="button"
-              aria-label="CLEAR"
-              onClick={() => setSearchQuery("")}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-mono font-semibold text-zinc-400 hover:text-white flex items-center gap-0.5"
+              aria-label="Grid view"
+              onClick={() => setViewMode("grid")}
+              className={`rounded-md p-1.5 transition-colors ${
+                viewMode === "grid" ? "bg-white text-black" : "text-zinc-400 hover:text-white"
+              }`}
             >
-              <X size={11} />
-              <span>CLEAR</span>
+              <LayoutGrid size={13} />
             </button>
-          )}
+            <button
+              type="button"
+              aria-label="List view"
+              onClick={() => setViewMode("list")}
+              className={`rounded-md p-1.5 transition-colors ${
+                viewMode === "list" ? "bg-white text-black" : "text-zinc-400 hover:text-white"
+              }`}
+            >
+              <List size={13} />
+            </button>
+          </div>
         </div>
       </div>
 
@@ -272,9 +354,15 @@ export default function Home() {
         </div>
       )}
 
-      {/* Project Cards Grid - uses div with onClick so child buttons have clean event isolation */}
+      {/* Project Cards Grid / List - uses div with onClick so child buttons have clean event isolation */}
       {state.status === "ready" && filteredProjects.length > 0 && (
-        <div className="mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div
+          className={
+            viewMode === "grid"
+              ? "mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"
+              : "mt-6 flex flex-col gap-3"
+          }
+        >
           {filteredProjects.map((project) => (
             <div
               key={project.id}

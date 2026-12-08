@@ -1,18 +1,16 @@
 import { ScrollProgressBar } from "../landing/ScrollProgressBar";
 import { LandingHeader } from "../landing/LandingHeader";
 import { HeroSection } from "../landing/HeroSection";
-import { ProblemSection } from "../landing/ProblemSection";
-import { StickyWalkthroughSection } from "../landing/StickyWalkthroughSection";
-import { CollaborationSection } from "../landing/CollaborationSection";
-import { DiscussionSection } from "../landing/DiscussionSection";
-import { ExecutionSection } from "../landing/ExecutionSection";
-import { ProjectsSection } from "../landing/ProjectsSection";
-import { ArchitectureSection } from "../landing/ArchitectureSection";
+import { RuntimeMarqueeSection } from "../landing/RuntimeMarqueeSection";
+import { HowItWorksSection } from "../landing/HowItWorksSection";
+import { FeatureGridSection } from "../landing/FeatureGridSection";
+import { TestimonialsSection } from "../landing/TestimonialsSection";
+import { TechStripSection } from "../landing/TechStripSection";
 import { CtaFooterSection } from "../landing/CtaFooterSection";
 
 export default function LandingPage() {
   return (
-    <div className="min-h-screen bg-[#09090b] text-[#f4f4f5] selection:bg-white selection:text-black overflow-x-clip">
+    <div className="min-h-screen bg-[#08080a] text-zinc-100 selection:bg-indigo-500 selection:text-white overflow-x-clip font-sans antialiased">
       {/* 0. Slim Document Scroll Progress Bar */}
       <ScrollProgressBar />
 
@@ -20,33 +18,27 @@ export default function LandingPage() {
       <LandingHeader />
 
       <main>
-        {/* 2. Hero Section with Typewriter Headline */}
+        {/* 2. Hero Section with Interactive Multiplayer Workbench */}
         <HeroSection />
 
-        {/* 3. The Problem */}
-        <ProblemSection />
+        {/* 3. Runtime & Infrastructure Trust Strip */}
+        <RuntimeMarqueeSection />
 
-        {/* 4. Interactive 5-Step Collaborative Walkthrough */}
-        <StickyWalkthroughSection />
+        {/* 4. How It Works (3 Steps) */}
+        <HowItWorksSection />
 
-        {/* 5. Real-time Collaboration (CRDT Engine) */}
-        <CollaborationSection />
+        {/* 5. Asymmetric Bento Feature Matrix */}
+        <FeatureGridSection />
 
-        {/* 6. Code Discussions (Inline Gutter Threads) */}
-        <DiscussionSection />
+        {/* 6. Developer Social Proof */}
+        <TestimonialsSection />
 
-        {/* 7. Code Execution (E2B Sandboxes) */}
-        <ExecutionSection />
-
-        {/* 8. Shared Projects & Access Roles */}
-        <ProjectsSection />
-
-        {/* 9. Technical Architecture */}
-        <ArchitectureSection />
-
-        {/* 10. Final CTA & Footer */}
-        <CtaFooterSection />
+        {/* 7. Trust / Tech Spec Strip */}
+        <TechStripSection />
       </main>
+
+      {/* 8. Final High-Impact CTA & Structured Footer */}
+      <CtaFooterSection />
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { useNavigate, Link } from "react-router";
+import { useNavigate, Link, useSearchParams } from "react-router";
 import {
   ArrowLeft,
   Search,
@@ -30,11 +30,19 @@ const CATEGORIES: { id: TemplateCategory; label: string }[] = [
 
 export default function CreateProjectPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const initialTemplateId = useMemo(() => {
+    const param = searchParams.get("template");
+    if (param && TEMPLATES.some((t) => t.id === param)) {
+      return param;
+    }
+    return "react-ts";
+  }, [searchParams]);
 
   // Template selection state
   const [selectedCategory, setSelectedCategory] = useState<TemplateCategory>("all");
   const [templateSearch, setTemplateSearch] = useState("");
-  const [selectedTemplateId, setSelectedTemplateId] = useState<string>("react-ts");
+  const [selectedTemplateId, setSelectedTemplateId] = useState<string>(initialTemplateId);
 
   // Selected template object
   const template = useMemo(
@@ -43,7 +51,9 @@ export default function CreateProjectPage() {
   );
 
   // Common metadata
-  const [title, setTitle] = useState("my-react-app");
+  const [title, setTitle] = useState(() =>
+    initialTemplateId === "react-ts" ? "my-react-app" : `my-${initialTemplateId}-project`
+  );
 
   // Node/Express specific config
   const [moduleType, setModuleType] = useState("module");
