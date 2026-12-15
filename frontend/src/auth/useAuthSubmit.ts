@@ -36,8 +36,8 @@ export function useAuthSubmit(request: (data: FormData) => Promise<AuthResponse>
 
     try {
       // The form is read before the first await, while the event target is still valid
-      const { token } = await request(new FormData(event.currentTarget));
-      if (!(await signIn(token))) {
+      const { token, user } = await request(new FormData(event.currentTarget));
+      if (!(await signIn(token, user))) {
         setFormError("Signed in, but your profile could not be loaded. Please try again.");
       }
     } catch (error) {

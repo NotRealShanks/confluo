@@ -1,7 +1,8 @@
-import { useId } from "react";
+import { useId, type ReactNode } from "react";
 
 type TextFieldProps = {
   label: string;
+  labelAction?: ReactNode;
   name: string;
   type?: "text" | "email" | "password";
   autoComplete: string;
@@ -13,6 +14,7 @@ type TextFieldProps = {
 
 export default function TextField({
   label,
+  labelAction,
   name,
   type = "text",
   autoComplete,
@@ -26,9 +28,12 @@ export default function TextField({
 
   return (
     <div>
-      <label htmlFor={id} className="block font-mono text-xs font-medium text-[#f4f4f5]">
-        {label}
-      </label>
+      <div className="flex items-center justify-between gap-2">
+        <label htmlFor={id} className="block font-mono text-xs font-medium text-[#f4f4f5]">
+          {label}
+        </label>
+        {labelAction}
+      </div>
       <input
         id={id}
         name={name}

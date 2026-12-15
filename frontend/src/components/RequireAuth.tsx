@@ -1,14 +1,21 @@
-import { Navigate, Outlet } from "react-router";
+import { Navigate, Outlet, useLocation } from "react-router";
 import { useAuth } from "../auth/context";
 
 export default function RequireAuth() {
   const { status } = useAuth();
+  const location = useLocation();
 
   if (status === "loading") {
-    return <p className="p-8 text-gray-600">Loading…</p>;
+    return (
+      <div className="min-h-screen bg-[#09090b] flex items-center justify-center font-mono text-xs text-[#a1a1aa]">
+        <span className="inline-block w-2 h-2 rounded-full bg-white animate-ping mr-2.5" />
+        AUTHENTICATING…
+      </div>
+    );
   }
   if (status === "anonymous") {
-    return <Navigate to="/login" replace />;
+    const from = `${location.pathname}${location.search}${location.hash}`;
+    return <Navigate to="/login" replace state={{ from }} />;
   }
   return <Outlet />;
 }

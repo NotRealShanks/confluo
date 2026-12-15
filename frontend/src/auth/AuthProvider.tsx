@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { logout as apiLogout } from "../api/auth";
 import { ApiError, API_URL, apiFetch, setCsrfToken, silentRefresh } from "../api/client";
 import type { User } from "../api/types";
@@ -21,19 +21,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [status, setStatus] = useState<AuthStatus>("loading");
   const [sessionEndedReason, setSessionEndedReason] = useState<string | null>(null);
+  // Prevents an in-flight mount silentRefresh() from clobbering a fresher login/signup
+  const authEpochRef = useRef(0);
 
-  // Initialize session on mount via silent refresh
+  // Initialize session on mount via existing token or silent refresh
   useEffect(() => {
     let cancelled = false;
+    const epoch = authEpochRef.current;
 
     async function initSession() {
-      // First check if a token is already present or attempt silent refresh from cookie
       let token = getToken();
       if (!token) {
         token = await silentRefresh();
       }
 
-      if (cancelled) return;
+      if (cancelled || authEpochRef.current !== epoch) return;
 
       if (!token) {
         setStatus("anonymous");
@@ -41,7 +43,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
 
       const current = await fetchCurrentUser();
-      if (cancelled) return;
+      if (cancelled || authEpochRef.current !== epoch) return;
 
       setUser(current);
       setStatus(current ? "authenticated" : "anonymous");
@@ -73,6 +75,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       } catch {
         setSessionEndedReason("Your session was terminated on another device.");
       }
+      authEpochRef.current += 1;
       clearToken();
       setUser(null);
       setStatus("anonymous");
@@ -88,17 +91,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, [status, user]);
 
-  const signIn = useCallback(async (token: string) => {
+  const signIn = useCallback(async (token: string, knownUser?: User) => {
+    authEpochRef.current += 1;
+    const epoch = authEpochRef.current;
     setToken(token);
     setSessionEndedReason(null);
+
+    if (knownUser) {
+      setUser(knownUser);
+      setStatus("authenticated");
+      return true;
+    }
+
     setStatus("loading");
     const current = await fetchCurrentUser();
+    if (authEpochRef.current !== epoch) {
+      return current !== null;
+    }
     setUser(current);
     setStatus(current ? "authenticated" : "anonymous");
     return current !== null;
   }, []);
 
   const signOut = useCallback(async () => {
+    authEpochRef.current += 1;
     try {
       await apiLogout();
     } catch {

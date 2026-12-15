@@ -1,5 +1,4 @@
-import { useState } from "react";
-import { Link, Navigate, useSearchParams } from "react-router";
+import { Link, Navigate, useLocation, useSearchParams } from "react-router";
 import { login } from "../api/auth";
 import { useAuth } from "../auth/context";
 import { formValue, useAuthSubmit } from "../auth/useAuthSubmit";
@@ -23,13 +22,23 @@ const ERROR_MESSAGES: Record<string, string> = {
 export default function Login() {
   const { status } = useAuth();
   const [params] = useSearchParams();
-  const [conflictResolved, setConflictResolved] = useState(false);
+  const location = useLocation();
+  const requestedFrom = (location.state as { from?: string } | null)?.from;
+  const redirectTarget =
+    requestedFrom &&
+    requestedFrom.startsWith("/") &&
+    !requestedFrom.startsWith("//") &&
+    !requestedFrom.startsWith("/login") &&
+    !requestedFrom.startsWith("/signup")
+      ? requestedFrom
+      : "/dashboard";
+
   const { submit, pending, formError, fieldErrors, conflictData, clearConflict } = useAuthSubmit((data) =>
     login(formValue(data, "email").trim(), formValue(data, "password")),
   );
 
-  if (status === "authenticated" || conflictResolved) {
-    return <Navigate to="/" replace />;
+  if (status === "authenticated") {
+    return <Navigate to={redirectTarget} replace />;
   }
 
   const code = params.get("error");
@@ -58,26 +67,23 @@ export default function Login() {
           maxLength={254}
           error={fieldErrors.email}
         />
-        <div>
-          <div className="flex items-center justify-between mb-1">
-            <span className="font-mono text-xs font-medium text-[#f4f4f5]">Password</span>
+        <TextField
+          label="Password"
+          labelAction={
             <Link
               to="/forgot-password"
               className="font-mono text-[11px] text-[#d4d4d8] hover:text-white transition-colors"
             >
               Forgot password?
             </Link>
-          </div>
-          <TextField
-            label=""
-            name="password"
-            type="password"
-            autoComplete="current-password"
-            placeholder="••••••••"
-            maxLength={72}
-            error={fieldErrors.password}
-          />
-        </div>
+          }
+          name="password"
+          type="password"
+          autoComplete="current-password"
+          placeholder="••••••••"
+          maxLength={72}
+          error={fieldErrors.password}
+        />
 
         <button
           type="submit"
@@ -103,7 +109,7 @@ export default function Login() {
           confirmationToken={conflictData.confirmationToken}
           activeSession={conflictData.activeSession}
           onCancel={clearConflict}
-          onSuccess={() => setConflictResolved(true)}
+          onSuccess={clearConflict}
         />
       )}
     </AuthLayout>

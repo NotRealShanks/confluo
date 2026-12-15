@@ -55,6 +55,7 @@ export async function silentRefresh(): Promise<string | null> {
   }
 
   refreshPromise = (async () => {
+    const tokenAtStart = getToken();
     try {
       const csrf = getCsrfToken();
       const headers = new Headers({
@@ -76,7 +77,10 @@ export async function silentRefresh(): Promise<string | null> {
         if (import.meta.env.DEV) {
           console.warn(`[Auth] silentRefresh failed with status ${response.status} (${response.statusText})`);
         }
-        clearToken();
+        // Only clear if another signIn() hasn't already installed a fresher token
+        if (getToken() === tokenAtStart) {
+          clearToken();
+        }
         return null;
       }
 
@@ -92,7 +96,9 @@ export async function silentRefresh(): Promise<string | null> {
       if (import.meta.env.DEV) {
         console.warn("[Auth] silentRefresh network/CORS error:", err);
       }
-      clearToken();
+      if (getToken() === tokenAtStart) {
+        clearToken();
+      }
       return null;
     } finally {
       refreshPromise = null;
@@ -149,7 +155,7 @@ export async function apiFetch<T>(
         headers,
       });
 
-      const retryCsrf = response.headers.get("X-CSRF-TOKEN") || response.headers.get("X-XSRF-TOKEN");
+      const retryCsrf = response.headers?.get?.("X-CSRF-TOKEN") || response.headers?.get?.("X-XSRF-TOKEN");
       if (retryCsrf) {
         setCsrfToken(retryCsrf);
       }

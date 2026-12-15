@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useMemo, useState, type ReactNode } from "react";
+import { Component, Suspense, useEffect, useMemo, useState, type ErrorInfo, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router";
 import AccountMenu from "./AccountMenu";
 import { InboxNotificationMenu } from "../comments";
@@ -15,6 +15,30 @@ import {
   Globe,
   X,
 } from "lucide-react";
+
+class InboxErrorBoundary extends Component<
+  { children: ReactNode },
+  { hasError: boolean }
+> {
+  state = { hasError: false };
+
+  static getDerivedStateFromError(): { hasError: boolean } {
+    return { hasError: true };
+  }
+
+  componentDidCatch(error: Error, info: ErrorInfo) {
+    if (import.meta.env.DEV) {
+      console.warn("[AppShell] Liveblocks inbox unavailable:", error, info);
+    }
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return null;
+    }
+    return this.props.children;
+  }
+}
 
 const QUICK_COMMANDS = [
   {
@@ -139,11 +163,13 @@ export default function AppShell({
               <span>Liveblocks • E2B Online</span>
             </div>
             {user && (
-              <LiveblocksProvider authEndpoint={userAuthEndpoint}>
-                <Suspense fallback={null}>
-                  <InboxNotificationMenu />
-                </Suspense>
-              </LiveblocksProvider>
+              <InboxErrorBoundary>
+                <LiveblocksProvider authEndpoint={userAuthEndpoint}>
+                  <Suspense fallback={null}>
+                    <InboxNotificationMenu />
+                  </Suspense>
+                </LiveblocksProvider>
+              </InboxErrorBoundary>
             )}
             <AccountMenu />
           </div>

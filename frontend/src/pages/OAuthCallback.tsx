@@ -21,7 +21,9 @@ export default function OAuthCallback() {
       navigate("/login?error=missing_token", { replace: true });
       return;
     }
-    void signIn(token).then(() => navigate("/", { replace: true }));
+    void signIn(token).then((ok) => {
+      navigate(ok ? "/dashboard" : "/login?error=oauth_failed", { replace: true });
+    });
   }, [signIn, navigate]);
 
   return (

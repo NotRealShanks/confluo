@@ -30,7 +30,7 @@ export default function SessionConflictModal({
     setError(null);
     try {
       const response = await confirmLogin(confirmationToken);
-      const ok = await signIn(response.token);
+      const ok = await signIn(response.token, response.user);
       if (ok) {
         onSuccess();
       } else {

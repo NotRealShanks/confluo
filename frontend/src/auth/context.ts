@@ -9,7 +9,7 @@ export type AuthContextValue = {
   sessionEndedReason?: string | null;
   clearSessionEndedReason?: () => void;
   // Resolves to true when the token produced a signed-in user
-  signIn: (token: string) => Promise<boolean>;
+  signIn: (token: string, knownUser?: User) => Promise<boolean>;
   signOut: () => void | Promise<void>;
   updateUser: (user: User) => void;
 };

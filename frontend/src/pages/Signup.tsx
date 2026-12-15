@@ -1,4 +1,4 @@
-import { Link, Navigate } from "react-router";
+import { Link, Navigate, useLocation } from "react-router";
 import { signup } from "../api/auth";
 import { useAuth } from "../auth/context";
 import { formValue, useAuthSubmit } from "../auth/useAuthSubmit";
@@ -9,12 +9,23 @@ import { AlertCircle, ArrowRight } from "lucide-react";
 
 export default function Signup() {
   const { status } = useAuth();
+  const location = useLocation();
+  const requestedFrom = (location.state as { from?: string } | null)?.from;
+  const redirectTarget =
+    requestedFrom &&
+    requestedFrom.startsWith("/") &&
+    !requestedFrom.startsWith("//") &&
+    !requestedFrom.startsWith("/login") &&
+    !requestedFrom.startsWith("/signup")
+      ? requestedFrom
+      : "/dashboard";
+
   const { submit, pending, formError, fieldErrors } = useAuthSubmit((data) =>
     signup(formValue(data, "name").trim(), formValue(data, "email").trim(), formValue(data, "password")),
   );
 
   if (status === "authenticated") {
-    return <Navigate to="/" replace />;
+    return <Navigate to={redirectTarget} replace />;
   }
 
   return (
