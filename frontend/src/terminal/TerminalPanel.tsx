@@ -4,7 +4,7 @@ import * as Y from "yjs";
 import { executeProject, formatExecutionError } from "../api/execution";
 import { workspaceTextEntries, pathForNode } from "../workspace/fileManagement";
 import { getFileCapability } from "../workspace/fileCapabilities";
-import { createNode, deleteNode } from "../workspace/ops";
+import { createNode, deleteNode, getFileText } from "../workspace/ops";
 import type { TreeView } from "../workspace/tree";
 
 export interface TerminalLine {
@@ -28,6 +28,7 @@ export interface TerminalPanelProps {
   projectName?: string;
   doc: Y.Doc;
   view: TreeView;
+  readOnly?: boolean;
 }
 
 function resolvePath(currentDir: string, inputPath: string): string {
@@ -57,7 +58,7 @@ function getFolderIdForDir(view: TreeView, dir: string): string | null {
   return found?.id ?? null;
 }
 
-export function TerminalPanel({ projectId, projectName = "project", doc, view }: TerminalPanelProps) {
+export function TerminalPanel({ projectId, projectName = "project", doc, view, readOnly = false }: TerminalPanelProps) {
   const [sessions, setSessions] = useState<TerminalSession[]>(() => [
     {
       id: "term-1",
@@ -333,13 +334,17 @@ export function TerminalPanel({ projectId, projectName = "project", doc, view }:
         appendLinesToActive([{ type: "error", text: `cat: ${args[0]}: No such file or directory` }]);
         return false;
       }
-      const text = doc.getText(`file-${targetNode.id}`).toString();
+      const text = getFileText(doc, targetNode.id)?.toString() ?? "";
       appendLinesToActive([{ type: "output", text: text || "(empty file)" }]);
       return true;
     }
 
     // touch command
     if (cmd === "touch") {
+      if (readOnly) {
+        appendLinesToActive([{ type: "error", text: "Permission denied: View-only access cannot create files." }]);
+        return false;
+      }
       if (args.length === 0) {
         appendLinesToActive([{ type: "error", text: "Usage: touch <filename>" }]);
         return false;
@@ -356,6 +361,10 @@ export function TerminalPanel({ projectId, projectName = "project", doc, view }:
 
     // mkdir command
     if (cmd === "mkdir") {
+      if (readOnly) {
+        appendLinesToActive([{ type: "error", text: "Permission denied: View-only access cannot create folders." }]);
+        return false;
+      }
       if (args.length === 0) {
         appendLinesToActive([{ type: "error", text: "Usage: mkdir <foldername>" }]);
         return false;
@@ -372,6 +381,10 @@ export function TerminalPanel({ projectId, projectName = "project", doc, view }:
 
     // rm command
     if (cmd === "rm") {
+      if (readOnly) {
+        appendLinesToActive([{ type: "error", text: "Permission denied: View-only access cannot remove files." }]);
+        return false;
+      }
       const targetArg = args.find((a) => !a.startsWith("-"));
       if (!targetArg) {
         appendLinesToActive([{ type: "error", text: "Usage: rm <filename>" }]);
@@ -391,15 +404,24 @@ export function TerminalPanel({ projectId, projectName = "project", doc, view }:
       const rest = args.join(" ");
       const redirectMatch = rest.match(/^(.*?)\s*>\s*([^\s]+)$/);
       if (redirectMatch) {
+        if (readOnly) {
+          appendLinesToActive([{ type: "error", text: "Permission denied: View-only access cannot write to files." }]);
+          return false;
+        }
         const content = redirectMatch[1].replace(/^["'](.*)["']$/, "$1");
         const fileName = redirectMatch[2].replace(/^[./]+/, "");
         const existingNode = resolveTargetNode(fileName);
         if (existingNode && existingNode.type === "file") {
-          const yText = doc.getText(`file-${existingNode.id}`);
-          doc.transact(() => {
-            yText.delete(0, yText.length);
-            yText.insert(0, content + "\n");
-          });
+          const yText = getFileText(doc, existingNode.id);
+          if (yText) {
+            doc.transact(() => {
+              yText.delete(0, yText.length);
+              yText.insert(0, content + "\n");
+            });
+          } else {
+            appendLinesToActive([{ type: "error", text: `bash: ${fileName}: Binary or unreadable file` }]);
+            return false;
+          }
         } else {
           const parentId = getFolderIdForDir(view, currentDir);
           createNode(doc, { type: "file", name: fileName, parentId, content: content + "\n" });
@@ -473,6 +495,10 @@ export function TerminalPanel({ projectId, projectName = "project", doc, view }:
 
     // Executing compiled binary: ./a.out or ./<bin>
     if (trimmed.startsWith("./")) {
+      if (readOnly) {
+        appendLinesToActive([{ type: "error", text: "Permission denied: Only project editors can execute code." }]);
+        return false;
+      }
       const binName = trimmed.replace(/^\.\//, "").split(/\s+/)[0];
       const sourceFile = activeSession.compiledBinaries[binName];
 
@@ -488,8 +514,9 @@ export function TerminalPanel({ projectId, projectName = "project", doc, view }:
 
       setRunning(true);
       try {
+        const runLanguage = sourceFile.toLowerCase().endsWith(".c") ? "c-run" : "cpp-run";
         const result = await executeProject(projectId, {
-          language: "cpp-run",
+          language: runLanguage,
           entrypoint: sourceFile,
           files: workspaceTextEntries(doc),
         });
@@ -521,6 +548,10 @@ export function TerminalPanel({ projectId, projectName = "project", doc, view }:
 
     // Compiling with g++ or gcc: DOES NOT auto-run; outputs nothing on success, sets binary
     if (cmd === "g++" || cmd === "gcc") {
+      if (readOnly) {
+        appendLinesToActive([{ type: "error", text: "Permission denied: Only project editors can compile or execute code." }]);
+        return false;
+      }
       let targetSource = args.find((a) => !a.startsWith("-") && (a.endsWith(".cpp") || a.endsWith(".cc") || a.endsWith(".c")));
       if (!targetSource) {
         targetSource = args.find((a) => !a.startsWith("-"));
@@ -583,6 +614,10 @@ export function TerminalPanel({ projectId, projectName = "project", doc, view }:
 
     // Auto-compile & run convenience command: run <file>
     if (cmd === "run") {
+      if (readOnly) {
+        appendLinesToActive([{ type: "error", text: "Permission denied: Only project editors can execute code." }]);
+        return false;
+      }
       if (args.length === 0) {
         appendLinesToActive([{ type: "error", text: "Usage: run <filename>" }]);
         return false;
@@ -668,6 +703,10 @@ export function TerminalPanel({ projectId, projectName = "project", doc, view }:
     };
 
     if (directLangMap[cmd]) {
+      if (readOnly) {
+        appendLinesToActive([{ type: "error", text: "Permission denied: Only project editors can execute code." }]);
+        return false;
+      }
       const targetArg = args.find((a) => !a.startsWith("-") && a !== "run");
       if (!targetArg) {
         appendLinesToActive([{ type: "error", text: `Usage: ${cmd} <filename>` }]);
@@ -714,6 +753,12 @@ export function TerminalPanel({ projectId, projectName = "project", doc, view }:
     }
 
     // General fallback: shell execution via E2B runner
+    if (readOnly) {
+      appendLinesToActive([
+        { type: "error", text: `confluo: command not found or restricted in view-only mode: ${cmd}. Type 'help' for available commands.` },
+      ]);
+      return false;
+    }
     setRunning(true);
     try {
       const result = await executeProject(projectId, {
@@ -905,7 +950,7 @@ export function TerminalPanel({ projectId, projectName = "project", doc, view }:
         ))}
 
         {/* Active Command Input Line */}
-        <div className="flex items-center gap-1.5 pt-1.5">
+        <div className="flex flex-wrap sm:flex-nowrap items-center gap-1.5 pt-1.5">
           <span className="text-zinc-100 font-medium shrink-0">{currentPrompt}</span>
           <input
             ref={inputRef}
@@ -919,8 +964,7 @@ export function TerminalPanel({ projectId, projectName = "project", doc, view }:
                 ? "Executing in cloud sandbox…"
                 : "Type a command (e.g. g++ hello.cpp, ./a.out, ls, cd, help)..."
             }
-            className="flex-1 bg-transparent border-0 text-white placeholder-zinc-500 focus:outline-none p-0 text-xs font-mono"
-            autoFocus
+            className="min-w-[180px] flex-1 bg-transparent border-0 text-white placeholder-zinc-500 focus:outline-none p-0 text-xs font-mono"
             aria-label="Terminal command prompt"
           />
         </div>

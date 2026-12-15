@@ -1,4 +1,4 @@
-﻿import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ReactElement } from "react";
 import * as Y from "yjs";
 import { useSelf } from "@liveblocks/react/suspense";
@@ -10,15 +10,17 @@ import {
   Download,
   FileArchive,
   Folder,
+  FolderInput,
   FolderPlus,
   Pencil,
   Plus,
   RefreshCw,
   Trash2,
   Upload,
+  X,
   Boxes,
 } from "lucide-react";
-import { createNode, deleteNode, getFileText, renameNode, snapshot } from "./ops";
+import { createNode, deleteNode, getFileText, moveNode, renameNode, snapshot } from "./ops";
 import { getContextMenuPosition } from "./contextMenu";
 import { descendantIds } from "./tree";
 import type { TreeNode } from "./types";
@@ -37,6 +39,7 @@ type WorkspaceExplorerProps = {
   selectedFileId: string | null;
   onSelectFile: (id: string) => void;
   createFileRequest?: number;
+  onCloseMobile?: () => void;
 };
 
 type ContextMenu = { x: number; y: number; node: TreeNode | null };
@@ -51,6 +54,7 @@ export default function WorkspaceExplorer({
   selectedFileId,
   onSelectFile,
   createFileRequest = 0,
+  onCloseMobile,
 }: WorkspaceExplorerProps) {
   const canWrite = useSelf((me) => me.canWrite);
   const [revision, setRevision] = useState(0);
@@ -59,6 +63,9 @@ export default function WorkspaceExplorer({
   const [contextMenu, setContextMenu] = useState<ContextMenu | null>(null);
   const [inlineOperation, setInlineOperation] = useState<InlineOperation | null>(null);
   const [deleteNodeTarget, setDeleteNodeTarget] = useState<TreeNode | null>(null);
+  const [moveNodeTarget, setMoveNodeTarget] = useState<TreeNode | null>(null);
+  const [moveDestinationId, setMoveDestinationId] = useState<string | null>(null);
+  const [moveError, setMoveError] = useState("");
   const [deleting, setDeleting] = useState(false);
   const [depsModalOpen, setDepsModalOpen] = useState(false);
   const [message, setMessage] = useState("");
@@ -368,6 +375,27 @@ export default function WorkspaceExplorer({
     setContextMenu(null);
   };
 
+  const openMoveDialog = (node: TreeNode) => {
+    setMoveDestinationId(node.parentId ?? null);
+    setMoveError("");
+    setMoveNodeTarget(node);
+    setContextMenu(null);
+  };
+
+  const confirmMove = () => {
+    if (!moveNodeTarget) return;
+    const result = moveNode(doc, moveNodeTarget.id, moveDestinationId);
+    if (!result.ok) {
+      setMoveError(result.error);
+      return;
+    }
+    if (moveDestinationId) {
+      setExpanded((current) => new Set(current).add(moveDestinationId));
+    }
+    setMoveNodeTarget(null);
+    setMoveError("");
+  };
+
   const confirmDelete = () => {
     if (!deleteNodeTarget || deleting) return;
     setDeleting(true);
@@ -517,7 +545,13 @@ export default function WorkspaceExplorer({
             <button type="button" title="Collapse all" aria-label="Collapse all" onClick={() => setExpanded(new Set())}><ChevronsDownUp size={15} /></button>
             <button type="button" title="Import files" aria-label="Import files" onClick={() => importFilesRef.current?.click()} disabled={importing}><Upload size={15} /></button>
             <button type="button" title="Import folder" aria-label="Import folder" onClick={() => importFolderRef.current?.click()} disabled={importing}><Folder size={15} /></button>
-            <button type="button" title="Export project" aria-label="Export project" onClick={() => void exportProject()}><FileArchive size={15} /></button>`n            <button type="button" title="Manage dependencies" aria-label="Manage dependencies" onClick={() => setDepsModalOpen(true)}><Boxes size={15} /></button>
+            <button type="button" title="Export project" aria-label="Export project" onClick={() => void exportProject()}><FileArchive size={15} /></button>
+            <button type="button" title="Manage dependencies" aria-label="Manage dependencies" onClick={() => setDepsModalOpen(true)}><Boxes size={15} /></button>
+            {onCloseMobile && (
+              <button type="button" className="md:hidden" title="Close explorer" aria-label="Close explorer" onClick={onCloseMobile}>
+                <X size={15} />
+              </button>
+            )}
           </div>
         )}
       </div>
@@ -569,6 +603,7 @@ export default function WorkspaceExplorer({
             <>
               <div className="ide-menu-divider" />
               <button type="button" role="menuitem" onClick={() => { rename(contextMenu.node!); setContextMenu(null); }}><Pencil size={14} /> Rename <kbd>F2</kbd></button>
+              <button type="button" role="menuitem" onClick={() => openMoveDialog(contextMenu.node!)}><FolderInput size={14} /> Move to…</button>
               <button type="button" role="menuitem" onClick={() => { remove(contextMenu.node!); setContextMenu(null); }}><Trash2 size={14} /> Delete</button>
             </>
           )}
@@ -595,6 +630,47 @@ export default function WorkspaceExplorer({
           </section>
         </div>
       )}
+      {moveNodeTarget && (() => {
+        const forbidden = new Set([moveNodeTarget.id, ...descendantIds(view, moveNodeTarget.id)]);
+        const candidateFolders = Array.from(view.nodes.values())
+          .filter((n) => n.type === "folder" && !forbidden.has(n.id))
+          .sort((a, b) => pathForNode(view, a).localeCompare(pathForNode(view, b)));
+        return (
+          <div className="ide-confirm-backdrop" role="presentation" onClick={() => setMoveNodeTarget(null)}>
+            <section
+              className="ide-confirm-dialog"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="move-title"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <h2 id="move-title">Move "{moveNodeTarget.name}"</h2>
+              <p>Select the destination folder in this workspace:</p>
+              <select
+                aria-label="Destination folder"
+                value={moveDestinationId ?? ""}
+                onChange={(e) => {
+                  setMoveDestinationId(e.target.value || null);
+                  setMoveError("");
+                }}
+                className="w-full rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 font-mono text-xs text-white focus:border-white focus:outline-none"
+              >
+                <option value="">/ (Workspace Root)</option>
+                {candidateFolders.map((folder) => (
+                  <option key={folder.id} value={folder.id}>
+                    /{pathForNode(view, folder)}
+                  </option>
+                ))}
+              </select>
+              {moveError && <p className="mt-2 text-xs text-red-400">{moveError}</p>}
+              <div className="ide-confirm-actions">
+                <button type="button" onClick={() => setMoveNodeTarget(null)}>Cancel</button>
+                <button type="button" onClick={confirmMove}>Move</button>
+              </div>
+            </section>
+          </div>
+        );
+      })()}
           <DependencyManagerModal isOpen={depsModalOpen} onClose={() => setDepsModalOpen(false)} doc={doc} canEdit={canWrite} />
     </aside>
   );

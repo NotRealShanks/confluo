@@ -93,6 +93,14 @@ public class GitController {
         return ResponseEntity.noContent().build();
     }
 
+    @GetMapping("/tree")
+    public ResponseEntity<Map<String, String>> tree(
+            @PathVariable String projectId,
+            Authentication authentication) {
+        String userId = requireUser(authentication);
+        return ResponseEntity.ok(gitService.readWorkingTree(userId, projectId));
+    }
+
     @PostMapping("/commit")
     public ResponseEntity<Void> commit(
             @PathVariable String projectId,

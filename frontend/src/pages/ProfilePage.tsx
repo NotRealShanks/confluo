@@ -26,21 +26,21 @@ export default function ProfilePage() {
         </div>
 
         <dl className="mt-6 divide-y divide-[#27272a] border-y border-[#27272a] font-mono text-xs">
-          <div className="flex justify-between items-center py-3">
+          <div className="flex flex-wrap justify-between items-center gap-2 py-3">
             <dt className="text-[#a1a1aa]">Authentication Provider</dt>
             <dd className="font-semibold capitalize text-[#f4f4f5]">{user.provider}</dd>
           </div>
-          <div className="flex justify-between items-center py-3">
+          <div className="flex flex-wrap justify-between items-center gap-2 py-3">
             <dt className="text-[#a1a1aa]">Account Email</dt>
-            <dd className="font-medium text-[#f4f4f5]">{user.email}</dd>
+            <dd className="font-medium text-[#f4f4f5] break-all">{user.email}</dd>
           </div>
-          <div className="flex justify-between items-center py-3">
+          <div className="flex flex-wrap justify-between items-center gap-2 py-3">
             <dt className="text-[#a1a1aa]">Developer UID</dt>
-            <dd className="font-medium text-[#71717a]">{user.id}</dd>
+            <dd className="font-medium text-[#71717a] break-all">{user.id}</dd>
           </div>
         </dl>
 
-        <div className="mt-6 flex items-center justify-between">
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
           <Link
             to="/settings/profile"
             className="inline-flex items-center gap-1.5 rounded-md border border-white bg-white text-black px-4 py-2 font-mono text-xs font-semibold text-[#09090b] hover:bg-zinc-200 transition-all"

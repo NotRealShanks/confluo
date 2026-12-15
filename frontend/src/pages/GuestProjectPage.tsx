@@ -49,7 +49,7 @@ export default function GuestProjectPage() {
         <Room projectId={state.project.id} accessToken={state.token}>
           <FollowProvider>
             <header className="ide-header">
-              <Link to="/" className="ide-brand"><Braces size={18} /> Confluo</Link>
+              <Link to="/" className="ide-brand"><Braces size={18} /> <span className="ide-brand-text">Confluo</span></Link>
               <span className="ide-header-divider" />
               <strong className="ide-project-name">{state.project.title}</strong>
               <div className="ide-header-spacer" />

@@ -332,8 +332,8 @@ export default function CreateProjectPage() {
         <div className="lg:col-span-8 space-y-6">
           {/* Active Template Header Banner */}
           <div className="rounded-xl border border-[#27272a] bg-[#121214] p-5">
-            <div className="flex items-center justify-between pb-4 border-b border-[#27272a]">
-              <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#27272a]">
+              <div className="flex flex-wrap items-center gap-3">
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-zinc-700 bg-zinc-800 text-white shadow-inner">
                   <TemplateIcon icon={template.icon} className="h-5 w-5" />
                 </div>
@@ -531,7 +531,7 @@ export default function CreateProjectPage() {
               </span>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               <Link
                 to="/dashboard"
                 className="rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-2 font-mono text-xs font-medium text-white hover:bg-zinc-700 transition-colors"

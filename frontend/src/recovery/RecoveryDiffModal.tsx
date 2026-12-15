@@ -55,7 +55,7 @@ export default function RecoveryDiffModal({
             theme={settings.theme === "light" ? "vs" : "vs-dark"}
             options={{
               readOnly: true,
-              renderSideBySide: true,
+              renderSideBySide: typeof window === "undefined" ? true : window.innerWidth >= 768,
               fontSize: settings.fontSize ?? 13,
               minimap: { enabled: false },
               scrollBeyondLastLine: false,
@@ -65,7 +65,7 @@ export default function RecoveryDiffModal({
         </div>
 
         {/* Action Controls */}
-        <div className="flex items-center justify-between border-t border-zinc-800 px-5 py-3 bg-zinc-900/80">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-zinc-800 px-4 sm:px-5 py-3 bg-zinc-900/80">
           <button
             onClick={onDiscard}
             className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-mono text-xs text-red-400 hover:bg-red-950/40 border border-red-900/30 transition-colors"
@@ -74,7 +74,7 @@ export default function RecoveryDiffModal({
             <span>Discard Draft</span>
           </button>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={onClose}
               className="rounded-lg border border-zinc-700 bg-zinc-800 px-3.5 py-1.5 font-mono text-xs text-zinc-300 hover:bg-zinc-700 transition-colors"

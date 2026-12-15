@@ -13,7 +13,7 @@ export default function EmailVerificationNotice() {
     >
       <div className="space-y-5">
         <div className="flex items-center justify-center py-4">
-          <div className="flex h-16 w-16 items-center justify-center rounded-full border border-white/40 bg-[#1c1c20] text-white shadow-[0_0_20px_rgba(255, 255, 255, )]">
+          <div className="flex h-16 w-16 items-center justify-center rounded-full border border-white/40 bg-[#1c1c20] text-white shadow-[0_0_20px_rgba(255,255,255,0.18)]">
             <Mail size={32} />
           </div>
         </div>

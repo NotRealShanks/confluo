@@ -59,7 +59,7 @@ export default function AccountMenu({ compact = false }: { compact?: boolean }) 
         }
       >
         <UserAvatar user={user} className="h-6 w-6" />
-        <span className="max-w-36 truncate">{user.name}</span>
+        <span className={compact ? "hidden sm:inline max-w-36 truncate" : "max-w-28 sm:max-w-36 truncate"}>{user.name}</span>
       </button>
 
       {open && (

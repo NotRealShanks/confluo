@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as Y from "yjs";
 import { TerminalPanel } from "./TerminalPanel";
 import { buildTree } from "../workspace/tree";
+import { createNode, getFileText, snapshot } from "../workspace/ops";
 import * as executionApi from "../api/execution";
 
 // Mock executeProject
@@ -256,5 +257,63 @@ describe("TerminalPanel - Interactive Linux Shell & Multi-Language Execution", (
       }));
       expect(screen.getByText("Go Execution Output")).toBeDefined();
     });
+  });
+
+  it("reads and writes workspace files with 'cat' and 'echo >' using contents map", async () => {
+    const created = createNode(doc, {
+      type: "file",
+      name: "notes.txt",
+      parentId: null,
+      content: "initial line",
+    });
+    if (!created.ok) throw new Error("create failed");
+
+    const view = snapshot(doc);
+    render(
+      <TerminalPanel
+        projectId="p-123"
+        projectName="hello"
+        doc={doc}
+        view={view}
+      />,
+    );
+
+    const input = screen.getByRole("textbox", { name: "Terminal command prompt" });
+
+    fireEvent.change(input, { target: { value: "cat notes.txt" } });
+    fireEvent.keyDown(input, { key: "Enter", code: "Enter" });
+
+    await waitFor(() => {
+      expect(screen.getByText("initial line")).toBeDefined();
+    });
+
+    fireEvent.change(input, { target: { value: 'echo "updated line" > notes.txt' } });
+    fireEvent.keyDown(input, { key: "Enter", code: "Enter" });
+
+    await waitFor(() => {
+      expect(getFileText(doc, created.value)?.toString()).toBe("updated line\n");
+    });
+  });
+
+  it("blocks file mutations and execution when readOnly is true", async () => {
+    const view = buildTree([]);
+    render(
+      <TerminalPanel
+        projectId="p-123"
+        projectName="hello"
+        doc={doc}
+        view={view}
+        readOnly={true}
+      />,
+    );
+
+    const input = screen.getByRole("textbox", { name: "Terminal command prompt" });
+    fireEvent.change(input, { target: { value: "touch secret.txt" } });
+    fireEvent.keyDown(input, { key: "Enter", code: "Enter" });
+
+    await waitFor(() => {
+      expect(screen.getByText(/Permission denied: View-only access cannot create files/i)).toBeDefined();
+    });
+    expect(snapshot(doc).nodes.size).toBe(0);
   });
 });

@@ -31,11 +31,15 @@ export function useEditorRecovery({
   const remoteSyncTimer = useRef<ReturnType<typeof setInterval> | null>(null);
   const lastSavedContent = useRef<string>(currentContent);
   const currentContentRef = useRef<string>(currentContent);
-  currentContentRef.current = currentContent;
+
+  useEffect(() => {
+    currentContentRef.current = currentContent;
+  }, [currentContent]);
 
   // Auto-dismiss if live content matches recovered draft
   useEffect(() => {
     if (recoveredDraft && currentContent && recoveredDraft.content.trim() === currentContent.trim()) {
+      // oxlint-disable-next-line react/set-state-in-effect
       setRecoveredDraft(null);
       if (userId && projectId && fileId) {
         void deleteLocalDraft(userId, projectId, fileId);
@@ -47,6 +51,7 @@ export function useEditorRecovery({
   // Check for recovered draft when switching files
   useEffect(() => {
     if (!userId || !projectId || !fileId) {
+      // oxlint-disable-next-line react/set-state-in-effect
       setRecoveredDraft(null);
       return;
     }

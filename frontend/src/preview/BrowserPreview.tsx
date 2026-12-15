@@ -42,24 +42,36 @@ export function BrowserPreview({
   onClose,
   onNavigateFile,
 }: BrowserPreviewProps) {
-  const [history, setHistory] = useState<string[]>([initialPath]);
-  const [historyIndex, setHistoryIndex] = useState(0);
+  const [navState, setNavState] = useState<{ entries: string[]; index: number }>({
+    entries: [initialPath],
+    index: 0,
+  });
   const [refreshTrigger, setRefreshTrigger] = useState(0);
   const [runtimeErrors, setRuntimeErrors] = useState<string[]>([]);
   const [dismissErrors, setDismissErrors] = useState(false);
   const iframeRef = useRef<HTMLIFrameElement>(null);
 
-  const currentPath = history[historyIndex] ?? initialPath;
+  const currentPath = navState.entries[navState.index] ?? initialPath;
 
-  // Sync history when initialPath changes from parent selection
-  const [prevInitialPath, setPrevInitialPath] = useState(initialPath);
-  if (initialPath && initialPath !== prevInitialPath) {
-    setPrevInitialPath(initialPath);
-    setHistory((prev) => [...prev.slice(0, historyIndex + 1), initialPath]);
-    setHistoryIndex((prev) => prev + 1);
+  const pushPath = useCallback((nextPath: string) => {
+    setNavState((prev) => {
+      if (prev.entries[prev.index] === nextPath) return prev;
+      const sliced = prev.entries.slice(0, prev.index + 1);
+      return {
+        entries: [...sliced, nextPath],
+        index: sliced.length,
+      };
+    });
     setRuntimeErrors([]);
     setDismissErrors(false);
-  }
+  }, []);
+
+  // Sync navigation history when parent changes initialPath
+  useEffect(() => {
+    if (!initialPath) return;
+    // oxlint-disable-next-line react/set-state-in-effect
+    pushPath(initialPath);
+  }, [initialPath, pushPath]);
 
   // Find all available HTML files in the workspace for quick selection
   const htmlFiles = useMemo(() => {
@@ -124,10 +136,7 @@ export function BrowserPreview({
           if (targetPath) {
             const targetNode = findNodeByWorkspacePath(view, targetPath);
             if (targetNode) {
-              setHistory((prev) => [...prev.slice(0, historyIndex + 1), targetPath]);
-              setHistoryIndex((prev) => prev + 1);
-              setRuntimeErrors([]);
-              setDismissErrors(false);
+              pushPath(targetPath);
               if (onNavigateFile) {
                 onNavigateFile(targetNode.id);
               }
@@ -145,27 +154,25 @@ export function BrowserPreview({
 
     window.addEventListener("message", handleMessage);
     return () => window.removeEventListener("message", handleMessage);
-  }, [currentPath, view, historyIndex, onNavigateFile]);
+  }, [currentPath, view, pushPath, onNavigateFile]);
 
   // Navigation handlers
-  const canGoBack = historyIndex > 0;
-  const canGoForward = historyIndex < history.length - 1;
+  const canGoBack = navState.index > 0;
+  const canGoForward = navState.index < navState.entries.length - 1;
 
   const handleGoBack = useCallback(() => {
-    if (canGoBack) {
-      setHistoryIndex((prev) => prev - 1);
-      setRuntimeErrors([]);
-      setDismissErrors(false);
-    }
-  }, [canGoBack]);
+    setNavState((prev) => (prev.index > 0 ? { ...prev, index: prev.index - 1 } : prev));
+    setRuntimeErrors([]);
+    setDismissErrors(false);
+  }, []);
 
   const handleGoForward = useCallback(() => {
-    if (canGoForward) {
-      setHistoryIndex((prev) => prev + 1);
-      setRuntimeErrors([]);
-      setDismissErrors(false);
-    }
-  }, [canGoForward]);
+    setNavState((prev) =>
+      prev.index < prev.entries.length - 1 ? { ...prev, index: prev.index + 1 } : prev,
+    );
+    setRuntimeErrors([]);
+    setDismissErrors(false);
+  }, []);
 
   const handleRefresh = useCallback(() => {
     setRefreshTrigger((prev) => prev + 1);
@@ -176,22 +183,20 @@ export function BrowserPreview({
   const handleSelectPath = useCallback(
     (newPath: string) => {
       if (newPath !== currentPath) {
-        setHistory((prev) => [...prev.slice(0, historyIndex + 1), newPath]);
-        setHistoryIndex((prev) => prev + 1);
-        setRuntimeErrors([]);
-        setDismissErrors(false);
+        pushPath(newPath);
         const node = findNodeByWorkspacePath(view, newPath);
         if (node && onNavigateFile) {
           onNavigateFile(node.id);
         }
       }
     },
-    [currentPath, historyIndex, view, onNavigateFile],
+    [currentPath, pushPath, view, onNavigateFile],
   );
 
   const handleOpenInNewTab = useCallback(() => {
     try {
-      const sandboxedHtml = `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="connect-src 'none';"><title>Preview</title><style>html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#fff;}</style></head><body><iframe sandbox="allow-scripts allow-modals allow-forms" srcdoc="${bundleResult.html.replace(/"/g, "&quot;")}" style="width:100%;height:100%;border:none;"></iframe></body></html>`;
+      const escapedSrcdoc = bundleResult.html.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+      const sandboxedHtml = `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="connect-src 'none';"><title>Preview</title><style>html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#fff;}</style></head><body><iframe sandbox="allow-scripts allow-modals allow-forms" srcdoc="${escapedSrcdoc}" style="width:100%;height:100%;border:none;"></iframe></body></html>`;
       const blob = new Blob([sandboxedHtml], { type: "text/html" });
       const blobUrl = URL.createObjectURL(blob);
       const newWindow = window.open(blobUrl, "_blank");
@@ -211,7 +216,7 @@ export function BrowserPreview({
     >
       {/* Browser Chrome Toolbar */}
       <header
-        className="ide-browser-toolbar flex items-center justify-between px-2 py-1.5 bg-[#252526] border-b border-[#2d2d2d] gap-2 select-none shrink-0"
+        className="ide-browser-toolbar flex flex-wrap sm:flex-nowrap items-center justify-between px-2 py-1.5 bg-[#252526] border-b border-[#2d2d2d] gap-1.5 sm:gap-2 select-none shrink-0"
         aria-label="Browser Preview Toolbar"
       >
         {/* Navigation Buttons */}

@@ -11,6 +11,7 @@ import {
   History,
   FolderGit2,
   Globe,
+  X,
 } from "lucide-react";
 import {
   gitBranches,
@@ -24,11 +25,13 @@ import {
   gitStage,
   gitStatus,
   gitSync,
+  gitTree,
   gitUnstage,
   type GitCommitDto,
   type GitStatusResponse,
 } from "../api/git";
 import { getFileText, snapshot } from "../workspace/ops";
+import { importEntry, pathForNode } from "../workspace/fileManagement";
 import GitDiffModal from "./GitDiffModal";
 import GitCommitHistoryModal from "./GitCommitHistoryModal";
 import GitRemoteModal from "./GitRemoteModal";
@@ -36,9 +39,10 @@ import GitRemoteModal from "./GitRemoteModal";
 interface GitPanelProps {
   projectId: string;
   doc?: Y.Doc;
+  onCloseMobile?: () => void;
 }
 
-export default function GitPanel({ projectId, doc }: GitPanelProps) {
+export default function GitPanel({ projectId, doc, onCloseMobile }: GitPanelProps) {
   const [status, setStatus] = useState<GitStatusResponse | null>(null);
   const [branches, setBranches] = useState<string[]>([]);
   const [currentBranch, setCurrentBranch] = useState<string>("");
@@ -65,19 +69,7 @@ export default function GitPanel({ projectId, doc }: GitPanelProps) {
     snap.nodes.forEach((node, id) => {
       if (node.type === "file" && node.kind !== "binary") {
         const text = getFileText(doc, id)?.toString() ?? "";
-        // reconstruct relative path
-        const pathSegments: string[] = [node.name];
-        let curr = node.parentId;
-        while (curr) {
-          const parent = snap.nodes.get(curr);
-          if (parent) {
-            pathSegments.unshift(parent.name);
-            curr = parent.parentId;
-          } else {
-            break;
-          }
-        }
-        filesMap[pathSegments.join("/")] = text;
+        filesMap[pathForNode(snap, node)] = text;
       }
     });
 
@@ -87,6 +79,22 @@ export default function GitPanel({ projectId, doc }: GitPanelProps) {
       // Ignored if sync fails
     }
   }, [doc, projectId]);
+
+  const applyWorkingTreeToDoc = useCallback((treeFiles?: Record<string, string>, specificPaths?: string[]) => {
+    if (!doc || !treeFiles) return;
+    const entries = Object.entries(treeFiles).filter(([relPath]) => {
+      if (relPath === ".gitignore" || relPath.startsWith(".git/")) return false;
+      if (specificPaths && specificPaths.length > 0) {
+        return specificPaths.includes(relPath);
+      }
+      return true;
+    });
+    doc.transact(() => {
+      for (const [relPath, content] of entries) {
+        importEntry(doc, { path: relPath, content }, true);
+      }
+    });
+  }, [doc]);
 
   const loadGitState = useCallback(async () => {
     setLoading(true);
@@ -108,29 +116,14 @@ export default function GitPanel({ projectId, doc }: GitPanelProps) {
   }, [projectId, syncFilesFromDoc]);
 
   useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect
     void loadGitState();
   }, [loadGitState]);
 
   const handleRemoteSyncComplete = useCallback((newFiles?: Record<string, string>) => {
-    if (doc && newFiles) {
-      const snap = snapshot(doc);
-      snap.nodes.forEach((node, id) => {
-        if (node.type === "file" && node.kind !== "binary") {
-          const content = newFiles[node.name];
-          if (content !== undefined) {
-            doc.transact(() => {
-              const yText = getFileText(doc, id);
-              if (yText) {
-                yText.delete(0, yText.length);
-                yText.insert(0, content);
-              }
-            });
-          }
-        }
-      });
-    }
+    applyWorkingTreeToDoc(newFiles);
     void loadGitState();
-  }, [doc, loadGitState]);
+  }, [applyWorkingTreeToDoc, loadGitState]);
 
   const handleInit = async () => {
     setLoading(true);
@@ -185,6 +178,12 @@ export default function GitPanel({ projectId, doc }: GitPanelProps) {
     if (!window.confirm(`Discard changes to ${path}? This cannot be undone.`)) return;
     try {
       await gitDiscard(projectId, [path]);
+      try {
+        const tree = await gitTree(projectId);
+        applyWorkingTreeToDoc(tree, [path]);
+      } catch {
+        // Fallback: proceed to reload git status
+      }
       await loadGitState();
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Failed to discard changes");
@@ -242,23 +241,7 @@ export default function GitPanel({ projectId, doc }: GitPanelProps) {
     try {
       const newTree = await gitCheckout(projectId, targetBranch);
       // Synchronize checked out files into collaborative Yjs doc
-      if (doc) {
-        const snap = snapshot(doc);
-        snap.nodes.forEach((node, id) => {
-          if (node.type === "file" && node.kind !== "binary") {
-            const content = newTree[node.name];
-            if (content !== undefined) {
-              doc.transact(() => {
-                const yText = getFileText(doc, id);
-                if (yText) {
-                  yText.delete(0, yText.length);
-                  yText.insert(0, content);
-                }
-              });
-            }
-          }
-        });
-      }
+      applyWorkingTreeToDoc(newTree);
       await loadGitState();
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Failed to checkout branch");
@@ -343,6 +326,17 @@ export default function GitPanel({ projectId, doc }: GitPanelProps) {
           >
             <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
           </button>
+          {onCloseMobile && (
+            <button
+              type="button"
+              onClick={onCloseMobile}
+              title="Close Source Control"
+              aria-label="Close Source Control"
+              className="md:hidden rounded p-1 text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          )}
         </div>
       </div>
 

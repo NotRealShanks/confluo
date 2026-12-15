@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useReducer, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { Link, useParams, useNavigate } from "react-router";
 import * as Y from "yjs";
 import { getYjsProviderForRoom } from "@liveblocks/yjs";
 import {
   AlertCircle,
+  AlertTriangle,
   Braces,
   ChevronDown,
   Columns2,
@@ -11,6 +12,7 @@ import {
   Eraser,
   Files,
   GitBranch,
+  Info,
   Maximize2,
   Minimize2,
   MessageSquare,
@@ -27,7 +29,7 @@ import {
 import { ApiError } from "../api/client";
 import type { Project, Role } from "../api/types";
 import type { editor } from "monaco-editor";
-import Editor from "../Editor";
+import Editor, { type EditorDiagnostic } from "../Editor";
 import Presence from "../Presence";
 import { Room } from "../Room";
 import RoleBadge from "../components/RoleBadge";
@@ -42,6 +44,7 @@ import { deleteProject } from "../api/projects";
 import { ensureWorkspaceIfAllowed, snapshot } from "../workspace/ops";
 import { initializeWorkspaceFromTemplate } from "../templates";
 import WorkspaceExplorer from "../workspace/WorkspaceExplorer";
+import { WorkspaceSearchPanel } from "../workspace/WorkspaceSearchPanel";
 import { useOthers, useRoom, useUpdateMyPresence } from "@liveblocks/react/suspense";
 import { FilePresenceBadge } from "../collaborative/FilePresenceBadge";
 import { initialTabState, tabReducer } from "../workspace/tabState";
@@ -75,25 +78,39 @@ import {
 
 type PanelTab = "terminal" | "output" | "problems";
 
+export interface WorkspaceProblem extends EditorDiagnostic {
+  fileId: string;
+  fileName: string;
+  filePath: string;
+}
+
 function ActivityBar({
   onToggleExplorer,
   explorerOpen,
+  onToggleSearch,
+  searchOpen,
   onToggleSettings,
   settingsOpen,
   onToggleChat,
   chatOpen,
   onToggleGit,
   gitOpen,
+  onQuickRun,
+  canRun = true,
   isGuest = false,
 }: {
   onToggleExplorer: () => void;
   explorerOpen: boolean;
+  onToggleSearch: () => void;
+  searchOpen: boolean;
   onToggleSettings?: () => void;
   settingsOpen?: boolean;
   onToggleChat?: () => void;
   chatOpen?: boolean;
   onToggleGit?: () => void;
   gitOpen?: boolean;
+  onQuickRun?: () => void;
+  canRun?: boolean;
   isGuest?: boolean;
 }) {
   return (
@@ -107,7 +124,45 @@ function ActivityBar({
         onClick={onToggleExplorer}
       >
         <Files size={21} />
+        <span className="ide-activity-label">Files</span>
       </button>
+      <button
+        type="button"
+        className={searchOpen ? "is-active" : ""}
+        aria-label="Search"
+        aria-pressed={searchOpen}
+        title="Search & Replace across workspace"
+        onClick={onToggleSearch}
+      >
+        <Search size={21} />
+        <span className="ide-activity-label">Search</span>
+      </button>
+      {!isGuest && onToggleGit && (
+        <button
+          type="button"
+          className={gitOpen ? "is-active" : ""}
+          aria-label="Source Control"
+          title="Source Control"
+          aria-pressed={Boolean(gitOpen)}
+          onClick={onToggleGit}
+        >
+          <GitBranch size={21} />
+          <span className="ide-activity-label">Git</span>
+        </button>
+      )}
+      {isGuest && onToggleGit && (
+        <button
+          type="button"
+          className={gitOpen ? "is-active" : ""}
+          aria-label="Source Control"
+          title="Source Control"
+          aria-pressed={Boolean(gitOpen)}
+          onClick={onToggleGit}
+        >
+          <GitBranch size={21} />
+          <span className="ide-activity-label">Git</span>
+        </button>
+      )}
       {!isGuest && onToggleChat && (
         <button
           className={chatOpen ? "is-active" : ""}
@@ -118,37 +173,20 @@ function ActivityBar({
           onClick={onToggleChat}
         >
           <MessageSquare size={21} />
+          <span className="ide-activity-label">Chat</span>
         </button>
       )}
       <button
         type="button"
-        className="is-disabled"
-        aria-label="Search (Unavailable)"
-        title="Search (Coming soon)"
-        aria-disabled="true"
-        disabled
-      >
-        <Search size={21} />
-      </button>
-      <button
-        type="button"
-        className={gitOpen ? "is-active" : ""}
-        aria-label="Source Control"
-        title="Source Control"
-        aria-pressed={Boolean(gitOpen)}
-        onClick={onToggleGit}
-      >
-        <GitBranch size={21} />
-      </button>
-      <button
-        type="button"
-        className="is-disabled"
-        aria-label="Run and Debug (Unavailable)"
-        title="Run and Debug (Debugger unavailable — use editor Run button)"
-        aria-disabled="true"
-        disabled
+        className={!canRun ? "is-disabled" : ""}
+        aria-label="Run Code"
+        title={canRun ? "Run active file in cloud sandbox" : "Run unavailable in view-only mode"}
+        aria-disabled={!canRun}
+        disabled={!canRun}
+        onClick={onQuickRun}
       >
         <Play size={21} />
+        <span className="ide-activity-label">Run</span>
       </button>
       <button
         className={`ide-activity-spacer ${settingsOpen ? "is-active" : ""}`}
@@ -159,6 +197,7 @@ function ActivityBar({
         onClick={onToggleSettings}
       >
         <Settings size={20} />
+        <span className="ide-activity-label">Settings</span>
       </button>
     </nav>
   );
@@ -175,6 +214,9 @@ function BottomPanel({
   projectId,
   projectName,
   onClearOutput,
+  problems = [],
+  onOpenProblem,
+  readOnly = false,
 }: {
   open: boolean;
   onToggle: () => void;
@@ -186,6 +228,9 @@ function BottomPanel({
   projectId?: string;
   projectName?: string;
   onClearOutput?: () => void;
+  problems?: WorkspaceProblem[];
+  onOpenProblem?: (fileId: string, lineNumber: number) => void;
+  readOnly?: boolean;
 }) {
   const [tab, setTab] = useState<PanelTab>("output");
   const [panelHeight, setPanelHeight] = useState(initialHeight);
@@ -332,11 +377,17 @@ function BottomPanel({
             type="button"
             className={tab === item ? "is-active" : ""}
             onClick={() => { setTab(item); if (!open) onToggle(); }}
-            title={item === "terminal" ? "Terminal (Interactive terminal deferred)" : item === "output" ? "Output" : "Problems (0)"}
+            title={
+              item === "terminal"
+                ? "Cloud Terminal"
+                : item === "output"
+                  ? "Output"
+                  : `Problems (${problems.length})`
+            }
           >
             {item === "terminal" ? <Terminal size={14} /> : item === "problems" ? <AlertCircle size={14} /> : null}
             {item[0].toUpperCase() + item.slice(1)}
-            {item === "problems" && <span className="ide-panel-count">0</span>}
+            {item === "problems" && <span className="ide-panel-count">{problems.length}</span>}
           </button>
         ))}
         <div className="ide-panel-spacer" />
@@ -366,7 +417,7 @@ function BottomPanel({
       {open && (
         <div className="ide-panel-body flex-1 min-h-0 w-full overflow-hidden flex flex-col">
           {tab === "terminal" && doc && view && projectId ? (
-            <TerminalPanel projectId={projectId} projectName={projectName} doc={doc} view={view} />
+            <TerminalPanel projectId={projectId} projectName={projectName} doc={doc} view={view} readOnly={readOnly} />
           ) : tab === "output" ? (
             <div className="flex flex-col h-full w-full bg-[#09090b] text-[#f4f4f5] font-mono text-xs overflow-hidden">
               <div className="flex items-center justify-between px-3 py-1.5 bg-[#121214] border-b border-[#27272a] shrink-0 text-xs">
@@ -394,11 +445,36 @@ function BottomPanel({
                 {output || "Run a supported file to see output here."}
               </pre>
             </div>
-          ) : (
+          ) : problems.length === 0 ? (
             <div className="ide-panel-empty">
               <AlertCircle size={24} />
               <strong>No problems detected</strong>
               <span>No compilation or runtime errors in the active workspace.</span>
+            </div>
+          ) : (
+            <div className="flex-1 overflow-y-auto divide-y divide-[#27272a]/70 bg-[#09090b] font-mono text-xs">
+              {problems.map((prob, idx) => (
+                <button
+                  key={`${prob.fileId}-${prob.lineNumber}-${prob.column}-${idx}`}
+                  type="button"
+                  onClick={() => onOpenProblem?.(prob.fileId, prob.lineNumber)}
+                  className="w-full flex items-start gap-2.5 px-3 py-2 text-left hover:bg-[#18181b] transition-colors"
+                >
+                  {prob.severity === "error" ? (
+                    <AlertCircle size={14} className="text-red-400 shrink-0 mt-0.5" />
+                  ) : prob.severity === "warning" ? (
+                    <AlertTriangle size={14} className="text-amber-400 shrink-0 mt-0.5" />
+                  ) : (
+                    <Info size={14} className="text-sky-400 shrink-0 mt-0.5" />
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <div className="text-zinc-200 break-words">{prob.message}</div>
+                    <div className="text-[10px] text-zinc-500 mt-0.5">
+                      {prob.filePath} • Ln {prob.lineNumber}, Col {prob.column}
+                    </div>
+                  </div>
+                </button>
+              ))}
             </div>
           )}
         </div>
@@ -439,10 +515,19 @@ export function CollaborativeWorkspace({
   const [, setDocVersion] = useState(0);
   const [{ selectedFileId, openFileIds }, dispatchTabs] = useReducer(tabReducer, initialTabState);
   const { isSettingsOpen, toggleSettings } = useSettings();
+  const [isMobile, setIsMobile] = useState(
+    () => typeof window !== "undefined" && window.innerWidth < 768,
+  );
   const [panelOpen, setPanelOpen] = useState(false);
-  const [explorerOpen, setExplorerOpen] = useState(true);
-  const [sidebarView, setSidebarView] = useState<"files" | "git">("files");
+  const [explorerOpen, setExplorerOpen] = useState(
+    () => typeof window === "undefined" || window.innerWidth >= 768,
+  );
+  const [sidebarView, setSidebarView] = useState<"files" | "search" | "git">("files");
   const [chatOpen, setChatOpen] = useState(false);
+  const [quickOpenOpen, setQuickOpenOpen] = useState(false);
+  const [quickOpenQuery, setQuickOpenQuery] = useState("");
+  const [focusTargetLine, setFocusTargetLine] = useState<{ fileId: string; lineNumber: number } | null>(null);
+  const [diagnosticsByFile, setDiagnosticsByFile] = useState<Record<string, EditorDiagnostic[]>>({});
   const [isSplit, setIsSplit] = useState(false);
   const [splitFileId, setSplitFileId] = useState<string | null>(null);
   const [sidebarWidth, setSidebarWidth] = useState(SIDEBAR_DEFAULT_WIDTH);
@@ -476,6 +561,27 @@ export function CollaborativeWorkspace({
     editorInstance: activeEditor,
   });
   const view = snapshot(doc);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const onResize = () => setIsMobile(window.innerWidth < 768);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && (e.key.toLowerCase() === "p" || e.key.toLowerCase() === "k")) {
+        e.preventDefault();
+        setQuickOpenQuery("");
+        setQuickOpenOpen((open) => !open);
+      } else if (e.key === "Escape") {
+        setQuickOpenOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   useEffect(() => {
     const workspace = workspaceRef.current;
@@ -605,7 +711,7 @@ export function CollaborativeWorkspace({
     provider.on("synced", onSynced);
     if (provider.synced) onSynced(true);
     return () => provider.off("synced", onSynced);
-  }, [canInitialize, doc, provider, templateId, templateConfig]);
+  }, [canInitialize, doc, projectName, provider, templateId, templateConfig]);
 
   useEffect(() => {
     const handleDocUpdate = () => {
@@ -694,12 +800,86 @@ export function CollaborativeWorkspace({
         if (targetNode?.type === "file" && getFileCapability(targetNode.name).isPreviewable) {
           setActivePreviewPath(pathForNode(view, targetNode));
         }
+        if (isMobile) {
+          setExplorerOpen(false);
+        }
       } else if (selectedFileId) {
         dispatchTabs({ type: "remove", fileId: selectedFileId });
       }
     },
-    [followingUserId, stopFollowing, view, selectedFileId, dispatchTabs, setActivePreviewPath],
+    [followingUserId, stopFollowing, view, selectedFileId, isMobile, dispatchTabs, setActivePreviewPath],
   );
+
+  const openFileAtLine = useCallback(
+    (fileId: string, lineNumber: number) => {
+      selectFile(fileId);
+      setFocusTargetLine({ fileId, lineNumber });
+      if (isMobile) {
+        setExplorerOpen(false);
+      }
+    },
+    [isMobile, selectFile],
+  );
+
+  const handleDiagnosticsChange = useCallback(
+    (fileId: string, diagnostics: EditorDiagnostic[]) => {
+      setDiagnosticsByFile((prev) => {
+        const existing = prev[fileId];
+        if (
+          existing &&
+          existing.length === diagnostics.length &&
+          existing.every(
+            (item, idx) =>
+              item.lineNumber === diagnostics[idx].lineNumber &&
+              item.column === diagnostics[idx].column &&
+              item.message === diagnostics[idx].message &&
+              item.severity === diagnostics[idx].severity,
+          )
+        ) {
+          return prev;
+        }
+        return { ...prev, [fileId]: diagnostics };
+      });
+    },
+    [setDiagnosticsByFile],
+  );
+
+  const workspaceProblems = useMemo<WorkspaceProblem[]>(() => {
+    const list: WorkspaceProblem[] = [];
+    for (const [fId, diags] of Object.entries(diagnosticsByFile)) {
+      const node = view.nodes.get(fId);
+      if (!node || node.type !== "file") continue;
+      const fPath = pathForNode(view, node);
+      for (const diag of diags) {
+        list.push({
+          ...diag,
+          fileId: fId,
+          fileName: node.name,
+          filePath: fPath,
+        });
+      }
+    }
+    return list;
+  }, [diagnosticsByFile, view]);
+
+  const workspaceFiles = useMemo(() => {
+    return Array.from(view.nodes.values())
+      .filter((n) => n.type === "file")
+      .map((n) => ({
+        id: n.id,
+        name: n.name,
+        path: pathForNode(view, n),
+      }))
+      .sort((a, b) => a.path.localeCompare(b.path));
+  }, [view]);
+
+  const quickOpenFiles = useMemo(() => {
+    const q = quickOpenQuery.trim().toLowerCase();
+    if (!q) return workspaceFiles.slice(0, 30);
+    return workspaceFiles
+      .filter((f) => f.path.toLowerCase().includes(q) || f.name.toLowerCase().includes(q))
+      .slice(0, 30);
+  }, [quickOpenQuery, workspaceFiles]);
 
   // Jump to file when selecting comment notification from Inbox
   useEffect(() => {
@@ -787,36 +967,79 @@ export function CollaborativeWorkspace({
     }
   };
 
+  const toggleSidebarView = (nextView: "files" | "search" | "git") => {
+    if (explorerOpen && sidebarView === nextView) {
+      setExplorerOpen(false);
+    } else {
+      setExplorerOpen(true);
+      setSidebarView(nextView);
+      if (isMobile) setChatOpen(false);
+    }
+  };
+
+  const handleQuickRun = () => {
+    if (!canRun) return;
+    if (selectedNode?.type === "file") {
+      const cap = getFileCapability(selectedNode.name);
+      if (cap.isExecutable) {
+        void runSelectedFile();
+        return;
+      }
+      if (cap.isPreviewable) {
+        togglePreview();
+        return;
+      }
+    }
+    setPanelOpen(true);
+  };
+
   return (
     <div ref={workspaceRef} className={`ide-workspace ${isResizingSidebar ? "is-resizing-sidebar" : ""}`}>
+      {isMobile && (explorerOpen || (chatOpen && !isGuest)) && (
+        <div
+          className="ide-mobile-backdrop"
+          aria-hidden="true"
+          onClick={() => {
+            setExplorerOpen(false);
+            setChatOpen(false);
+          }}
+        />
+      )}
       <ActivityBar
         explorerOpen={explorerOpen && sidebarView === "files"}
-        onToggleExplorer={() => {
-          if (explorerOpen && sidebarView === "files") {
-            setExplorerOpen(false);
-          } else {
-            setExplorerOpen(true);
-            setSidebarView("files");
-          }
-        }}
+        onToggleExplorer={() => toggleSidebarView("files")}
+        searchOpen={explorerOpen && sidebarView === "search"}
+        onToggleSearch={() => toggleSidebarView("search")}
         gitOpen={explorerOpen && sidebarView === "git"}
-        onToggleGit={() => {
-          if (explorerOpen && sidebarView === "git") {
-            setExplorerOpen(false);
-          } else {
-            setExplorerOpen(true);
-            setSidebarView("git");
-          }
-        }}
+        onToggleGit={() => toggleSidebarView("git")}
         settingsOpen={isSettingsOpen}
         onToggleSettings={toggleSettings}
         chatOpen={chatOpen}
-        onToggleChat={() => setChatOpen((open) => !open)}
+        onToggleChat={() => {
+          setChatOpen((open) => {
+            const next = !open;
+            if (next && isMobile) setExplorerOpen(false);
+            return next;
+          });
+        }}
+        onQuickRun={handleQuickRun}
+        canRun={canRun}
         isGuest={isGuest}
       />
-      {explorerOpen && <aside ref={sidebarRef} className="ide-sidebar" style={{ width: `${sidebarWidth}px` }}>
+      {explorerOpen && <aside ref={sidebarRef} className="ide-sidebar" style={isMobile ? undefined : { width: `${sidebarWidth}px` }}>
         {sidebarView === "git" ? (
-          <GitPanel projectId={projectId} doc={doc} />
+          <GitPanel
+            projectId={projectId}
+            doc={doc}
+            onCloseMobile={isMobile ? () => setExplorerOpen(false) : undefined}
+          />
+        ) : sidebarView === "search" ? (
+          <WorkspaceSearchPanel
+            doc={doc}
+            canEdit={canInitialize}
+            onOpenMatch={openFileAtLine}
+            onCloseMobile={isMobile ? () => setExplorerOpen(false) : undefined}
+          />
         ) : (
           <WorkspaceExplorer
             doc={doc}
@@ -825,6 +1048,7 @@ export function CollaborativeWorkspace({
             selectedFileId={selectedFileId}
             onSelectFile={selectFile}
             createFileRequest={createFileRequest}
+            onCloseMobile={isMobile ? () => setExplorerOpen(false) : undefined}
           />
         )}
       </aside>}
@@ -952,7 +1176,7 @@ export function CollaborativeWorkspace({
             >
               <Columns2 size={15} />
             </button>
-            <div className="ide-more-actions-container" ref={moreMenuRef}>
+              <div className="ide-more-actions-container" ref={moreMenuRef}>
               <button
                 type="button"
                 className={`ide-action-button ${moreMenuOpen ? "is-active" : ""}`}
@@ -966,6 +1190,17 @@ export function CollaborativeWorkspace({
               </button>
               {moreMenuOpen && (
                 <div className="ide-more-actions-menu" role="menu" aria-label="More actions">
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setMoreMenuOpen(false);
+                      setQuickOpenQuery("");
+                      setQuickOpenOpen(true);
+                    }}
+                  >
+                    Quick Open File (Ctrl+P)
+                  </button>
                   <button
                     type="button"
                     role="menuitem"
@@ -996,7 +1231,7 @@ export function CollaborativeWorkspace({
           </div>
         </div>
         <div
-          className="ide-editor-area"
+          className={`ide-editor-area ${isMobile ? "is-mobile-stack" : ""}`}
           ref={editorAreaRef}
           onPointerMove={handlePointerMove}
           onPointerLeave={handlePointerLeave}
@@ -1008,15 +1243,15 @@ export function CollaborativeWorkspace({
           />
           {(!previewOpen || !previewMaximized) && (
             isSplit ? (
-              <div className="flex-1 flex min-w-0 min-h-0 h-full w-full">
+              <div className={`flex-1 flex min-w-0 min-h-0 h-full w-full ${isMobile ? "flex-col" : ""}`}>
                 <div
                   className="ide-editor-pane"
                   style={{
                     flex: "1 1 0%",
-                    width: "50%",
+                    width: isMobile ? "100%" : "50%",
                     minWidth: 0,
                     minHeight: 0,
-                    height: "100%",
+                    height: isMobile ? "50%" : "100%",
                     display: "flex",
                     flexDirection: "column",
                   }}
@@ -1035,21 +1270,27 @@ export function CollaborativeWorkspace({
                       onEditorMount={setActiveEditor}
                       focusCommentLine={focusComment?.fileId === selectedFileId ? focusComment.lineNumber : null}
                       onClearFocusCommentLine={onClearFocusComment}
+                      focusLine={focusTargetLine?.fileId === selectedFileId ? focusTargetLine.lineNumber : null}
+                      onClearFocusLine={() => setFocusTargetLine(null)}
+                      onDiagnosticsChange={handleDiagnosticsChange}
                     />
                   </EditorErrorBoundary>
                 </div>
-                <div className="ide-preview-resizer" role="separator" aria-orientation="vertical" style={{ cursor: "col-resize" }} />
+                {!isMobile && (
+                  <div className="ide-preview-resizer" role="separator" aria-orientation="vertical" style={{ cursor: "col-resize" }} />
+                )}
                 <div
                   className="ide-editor-pane"
                   style={{
                     flex: "1 1 0%",
-                    width: "50%",
+                    width: isMobile ? "100%" : "50%",
                     minWidth: 0,
                     minHeight: 0,
-                    height: "100%",
+                    height: isMobile ? "50%" : "100%",
                     display: "flex",
                     flexDirection: "column",
-                    borderLeft: "1px solid #2d2d30",
+                    borderLeft: isMobile ? "none" : "1px solid #2d2d30",
+                    borderTop: isMobile ? "1px solid #2d2d30" : "none",
                   }}
                 >
                   <div className="flex items-center justify-between px-3 py-1.5 bg-[#252526] border-b border-[#2d2d2d] text-xs text-[#cccccc] shrink-0">
@@ -1088,6 +1329,7 @@ export function CollaborativeWorkspace({
                       workspaceReady={ready}
                       emptyWorkspace={view.nodes.size === 0}
                       onCreateFile={canInitialize ? () => setCreateFileRequest((request) => request + 1) : undefined}
+                      onDiagnosticsChange={handleDiagnosticsChange}
                     />
                   </EditorErrorBoundary>
                 </div>
@@ -1096,11 +1338,11 @@ export function CollaborativeWorkspace({
               <div
                 className="ide-editor-pane"
                 style={{
-                  flex: previewOpen ? `0 0 ${100 - previewWidthPercent}%` : "1 1 0%",
-                  width: previewOpen ? `${100 - previewWidthPercent}%` : "100%",
+                  flex: previewOpen ? (isMobile ? "0 0 50%" : `0 0 ${100 - previewWidthPercent}%`) : "1 1 0%",
+                  width: isMobile ? "100%" : previewOpen ? `${100 - previewWidthPercent}%` : "100%",
                   minWidth: 0,
                   minHeight: 0,
-                  height: "100%",
+                  height: isMobile && previewOpen ? "50%" : "100%",
                   display: "flex",
                   flexDirection: "column",
                 }}
@@ -1119,12 +1361,15 @@ export function CollaborativeWorkspace({
                     onEditorMount={setActiveEditor}
                     focusCommentLine={focusComment?.fileId === selectedFileId ? focusComment.lineNumber : null}
                     onClearFocusCommentLine={onClearFocusComment}
+                    focusLine={focusTargetLine?.fileId === selectedFileId ? focusTargetLine.lineNumber : null}
+                    onClearFocusLine={() => setFocusTargetLine(null)}
+                    onDiagnosticsChange={handleDiagnosticsChange}
                   />
                 </EditorErrorBoundary>
               </div>
             )
           )}
-          {previewOpen && !previewMaximized && (
+          {previewOpen && !previewMaximized && !isMobile && (
             <div
               className="ide-preview-resizer"
               onPointerDown={startPreviewResize}
@@ -1138,13 +1383,14 @@ export function CollaborativeWorkspace({
             <div
               className="ide-preview-pane"
               style={{
-                flex: previewMaximized ? "1 1 0%" : `0 0 ${previewWidthPercent}%`,
-                width: previewMaximized ? "100%" : `${previewWidthPercent}%`,
+                flex: previewMaximized ? "1 1 0%" : isMobile ? "0 0 50%" : `0 0 ${previewWidthPercent}%`,
+                width: previewMaximized || isMobile ? "100%" : `${previewWidthPercent}%`,
                 minWidth: 0,
                 minHeight: 0,
-                height: "100%",
+                height: isMobile && !previewMaximized ? "50%" : "100%",
                 display: "flex",
                 flexDirection: "column",
+                borderTop: isMobile && !previewMaximized ? "1px solid #2d2d2d" : "none",
               }}
             >
               <BrowserPreview
@@ -1172,12 +1418,71 @@ export function CollaborativeWorkspace({
           projectId={projectId}
           projectName={projectName}
           onClearOutput={() => setOutput("")}
+          problems={workspaceProblems}
+          onOpenProblem={openFileAtLine}
+          readOnly={!canRun}
         />
       </main>
       {chatOpen && !isGuest && (
         <aside className="ide-chat-sidebar is-right" aria-label="Project chat and activity">
           <ProjectChatPanel projectId={projectId} onClose={() => setChatOpen(false)} />
         </aside>
+      )}
+      {quickOpenOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-start justify-center bg-black/75 backdrop-blur-sm pt-16 sm:pt-24 px-4"
+          onClick={() => setQuickOpenOpen(false)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Quick Open"
+            className="w-full max-w-lg rounded-xl border border-[#27272a] bg-[#121214] shadow-2xl overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center gap-2.5 border-b border-[#27272a] px-4 py-3">
+              <Search size={15} className="text-zinc-500 shrink-0" />
+              <input
+                type="text"
+                autoFocus
+                placeholder="Jump to file in workspace…"
+                value={quickOpenQuery}
+                onChange={(e) => setQuickOpenQuery(e.target.value)}
+                className="w-full bg-transparent font-mono text-xs text-white placeholder-zinc-500 focus:outline-none"
+              />
+              <button
+                type="button"
+                aria-label="Close Quick Open"
+                onClick={() => setQuickOpenOpen(false)}
+                className="rounded p-1 text-zinc-500 hover:text-white"
+              >
+                <X size={14} />
+              </button>
+            </div>
+            <div className="max-h-72 overflow-y-auto p-1.5 space-y-0.5">
+              {quickOpenFiles.length === 0 ? (
+                <div className="py-6 text-center font-mono text-xs text-zinc-500">
+                  No matching files
+                </div>
+              ) : (
+                quickOpenFiles.map((f) => (
+                  <button
+                    key={f.id}
+                    type="button"
+                    onClick={() => {
+                      selectFile(f.id);
+                      setQuickOpenOpen(false);
+                    }}
+                    className="w-full flex items-center gap-2.5 rounded-lg px-3 py-2 text-left font-mono text-xs text-zinc-200 hover:bg-[#18181b] hover:text-white transition-colors"
+                  >
+                    {fileIcon(f.name, "file")}
+                    <span className="truncate">{f.path}</span>
+                  </button>
+                ))
+              )}
+            </div>
+          </div>
+        </div>
       )}
       <SettingsPanel
         projectId={projectId}
@@ -1222,7 +1527,7 @@ function ProjectHeader({
   return (
     <>
       <header className="ide-header">
-        <Link to="/" className="ide-brand" aria-label="Back to project dashboard"><Braces size={18} /> Confluo</Link>
+        <Link to="/" className="ide-brand" aria-label="Back to project dashboard"><Braces size={18} /> <span className="ide-brand-text">Confluo</span></Link>
         <span className="ide-header-divider" />
         <Link to="/" className="ide-back">Projects</Link>
         <ChevronDown size={14} className="ide-muted-icon" />
@@ -1231,20 +1536,21 @@ function ProjectHeader({
         <ConnectionStatus />
         <div className="ide-presence"><Presence /></div>
         <InboxNotificationMenu onNavigateToComment={onNavigateToComment} />
-        <RoleBadge role={project.role} />
+        <span className="ide-role-badge-wrap"><RoleBadge role={project.role} /></span>
         {project.role === "OWNER" && (
           <>
-            <button type="button" className="ide-share-button" onClick={() => setShareOpen(true)}>
-              <Share2 size={15} /> Share
+            <button type="button" className="ide-share-button" aria-label="Share project" title="Share project" onClick={() => setShareOpen(true)}>
+              <Share2 size={15} /> <span className="hidden sm:inline">Share</span>
             </button>
             <button
               type="button"
-              className="ide-share-button"
+              className="ide-share-button ide-delete-header-btn"
               style={{ color: "#f87171", borderColor: "rgba(239, 68, 68, 0.4)" }}
+              aria-label="Delete project workspace"
               title="Delete project workspace"
               onClick={() => setDeleteOpen(true)}
             >
-              <Trash2 size={15} /> Delete
+              <Trash2 size={15} /> <span className="hidden sm:inline">Delete</span>
             </button>
           </>
         )}

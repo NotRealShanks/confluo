@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Play, Sparkles, MessageSquare, Terminal, CheckCircle2, Globe, RotateCcw } from "lucide-react";
 
 type DemoFileKey = "consensus.ts" | "server.py" | "index.html";
@@ -36,6 +36,7 @@ export function MultiplayerMockEditor() {
   const [terminalOpen, setTerminalOpen] = useState(false);
   const [isRunning, setIsRunning] = useState(false);
   const [terminalLines, setTerminalLines] = useState<string[]>([]);
+  const runTimersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
 
   useEffect(() => {
     const prefersReducedMotion =
@@ -43,6 +44,7 @@ export function MultiplayerMockEditor() {
       window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
 
     if (prefersReducedMotion) {
+      // oxlint-disable-next-line react/set-state-in-effect
       setTypedElena(CODE_LINE_6_TARGET);
       setTypedAlex(ALEX_COMMENT_TARGET);
       return;
@@ -82,20 +84,29 @@ export function MultiplayerMockEditor() {
     };
   }, []);
 
+  useEffect(() => {
+    return () => {
+      runTimersRef.current.forEach(clearTimeout);
+      runTimersRef.current = [];
+    };
+  }, []);
+
   const handleRunSandbox = () => {
+    runTimersRef.current.forEach(clearTimeout);
+    runTimersRef.current = [];
     setTerminalOpen(true);
     setIsRunning(true);
     setTerminalLines([]);
 
     const lines = FILE_RUN_OUTPUTS[activeFile];
-    lines.forEach((line, idx) => {
+    runTimersRef.current = lines.map((line, idx) =>
       setTimeout(() => {
         setTerminalLines((prev) => [...prev, line]);
         if (idx === lines.length - 1) {
           setIsRunning(false);
         }
-      }, (idx + 1) * 260);
-    });
+      }, (idx + 1) * 260)
+    );
   };
 
   return (
@@ -160,7 +171,7 @@ export function MultiplayerMockEditor() {
           <button
             type="button"
             onClick={() => setShowComment((prev) => !prev)}
-            className={`hidden md:inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] transition-colors ${
+            className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] transition-colors ${
               showComment
                 ? "border-indigo-400/50 bg-indigo-500/15 text-indigo-200"
                 : "border-white/10 bg-white/5 text-zinc-400 hover:text-white hover:bg-white/10"

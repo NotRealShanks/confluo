@@ -16,7 +16,7 @@ export function Room({ projectId, accessToken, children }: {
   return (
     <LiveblocksProvider authEndpoint={authEndpoint}>
       <RoomProvider id={projectId} initialPresence={{ cursor: null }}>
-        <ClientSideSuspense fallback={<p className="text-gray-600">Connecting to the editor…</p>}>
+        <ClientSideSuspense fallback={<div className="ide-loading">Connecting to the editor…</div>}>
           {children}
         </ClientSideSuspense>
       </RoomProvider>

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, screen, fireEvent, cleanup } from "@testing-library/react";
-import { MemoryRouter } from "react-router";
+import { MemoryRouter, Route, Routes } from "react-router";
 import { InboxNotificationMenu } from "./InboxNotificationMenu";
 
 const mockMarkInboxNotificationAsRead = vi.fn();
@@ -25,6 +25,26 @@ vi.mock("@liveblocks/react/suspense", () => ({
             createdAt: new Date("2026-11-01T10:00:00Z"),
             data: {
               commentId: "c-1",
+            },
+          },
+        ],
+      },
+      {
+        id: "notif-invite",
+        kind: "$project-invited",
+        subjectId: "proj-42",
+        readAt: null,
+        notifiedAt: new Date("2026-11-01T10:05:00Z"),
+        activities: [
+          {
+            id: "act-2",
+            createdAt: new Date("2026-11-01T10:05:00Z"),
+            data: {
+              projectId: "proj-42",
+              projectName: "Apollo App",
+              actorName: "Elena",
+              role: "EDITOR",
+              message: "Elena invited you to Apollo App",
             },
           },
         ],
@@ -71,7 +91,7 @@ describe("InboxNotificationMenu", () => {
 
     const bellBtn = screen.getByRole("button", { name: /Inbox notifications/i });
     expect(bellBtn).toBeDefined();
-    expect(screen.getByText("1")).toBeDefined();
+    expect(screen.getByText("2")).toBeDefined();
   });
 
   it("opens popover menu and displays notifications list", () => {
@@ -105,5 +125,22 @@ describe("InboxNotificationMenu", () => {
 
     expect(mockMarkInboxNotificationAsRead).toHaveBeenCalledWith("notif-1");
     expect(handleNavigate).toHaveBeenCalledWith("file-abc", 19);
+  });
+
+  it("navigates to /projects/:id when clicking a project invitation notification", () => {
+    render(
+      <MemoryRouter initialEntries={["/dashboard"]}>
+        <Routes>
+          <Route path="/dashboard" element={<InboxNotificationMenu onNavigateToComment={vi.fn()} />} />
+          <Route path="/projects/:id" element={<div>Project Destination Reached</div>} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /Inbox notifications/i }));
+    fireEvent.click(screen.getByText("Apollo App"));
+
+    expect(mockMarkInboxNotificationAsRead).toHaveBeenCalledWith("notif-invite");
+    expect(screen.getByText("Project Destination Reached")).toBeDefined();
   });
 });

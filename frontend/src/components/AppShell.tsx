@@ -125,11 +125,11 @@ export default function AppShell({
                 setPaletteOpen(true);
               }}
               aria-label="Open command palette"
-              className="hidden sm:inline-flex items-center gap-2 rounded-lg border border-[#27272a] bg-[#09090b] px-2.5 py-1 font-mono text-[11px] text-[#a1a1aa] hover:border-zinc-500 hover:text-white transition-colors"
+              className="inline-flex items-center gap-2 rounded-lg border border-[#27272a] bg-[#09090b] px-2 sm:px-2.5 py-1.5 sm:py-1 font-mono text-[11px] text-[#a1a1aa] hover:border-zinc-500 hover:text-white transition-colors"
             >
-              <Search size={12} />
-              <span>Quick Jump</span>
-              <kbd className="rounded border border-[#27272a] bg-[#18181b] px-1.5 py-0.2 text-[10px] text-zinc-400">
+              <Search size={13} />
+              <span className="hidden sm:inline">Quick Jump</span>
+              <kbd className="hidden sm:inline-block rounded border border-[#27272a] bg-[#18181b] px-1.5 py-0.2 text-[10px] text-zinc-400">
                 ⌘K
               </kbd>
             </button>

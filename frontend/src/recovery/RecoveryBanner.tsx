@@ -14,7 +14,7 @@ export default function RecoveryBanner({
   onDiscard,
 }: RecoveryBannerProps) {
   return (
-    <div className="flex items-center justify-between border-b border-amber-500/20 bg-amber-500/10 px-4 py-2 font-mono text-xs text-amber-200">
+    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-amber-500/20 bg-amber-500/10 px-3 sm:px-4 py-2 font-mono text-xs text-amber-200">
       <div className="flex items-center gap-2">
         <FileClock className="h-4 w-4 text-amber-400 shrink-0" />
         <span>

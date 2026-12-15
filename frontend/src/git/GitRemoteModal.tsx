@@ -121,7 +121,7 @@ export default function GitRemoteModal({
             <label className="block font-mono text-[11px] text-zinc-400 mb-1">
               Remote Repository URL (HTTPS)
             </label>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap sm:flex-nowrap gap-2">
               <input
                 type="text"
                 placeholder="https://github.com/username/repository.git"
@@ -212,7 +212,7 @@ export default function GitRemoteModal({
             </div>
           )}
 
-          <div className="flex items-center justify-between pt-3 border-t border-zinc-800">
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-zinc-800">
             <button
               type="button"
               onClick={handlePull}

@@ -236,7 +236,7 @@ export function FeatureGridSection() {
               </p>
             </div>
 
-            <div className="shrink-0 rounded-xl border border-white/[0.08] bg-[#08090c] p-4 font-mono text-xs space-y-2.5 min-w-[260px]">
+            <div className="shrink-0 w-full md:w-auto md:min-w-[260px] rounded-xl border border-white/[0.08] bg-[#08090c] p-4 font-mono text-xs space-y-2.5">
               <div className="flex items-center justify-between gap-4">
                 <span className="text-zinc-300">Role Permissions</span>
                 <div className="flex items-center gap-1 text-[10px]">

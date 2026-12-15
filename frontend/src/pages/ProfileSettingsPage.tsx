@@ -43,12 +43,6 @@ export default function ProfileSettingsPage() {
   const [sessionActionPending, setSessionActionPending] = useState(false);
   const [sessionNotice, setSessionNotice] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (activeTab === "sessions") {
-      fetchSessions();
-    }
-  }, [activeTab]);
-
   const fetchSessions = async () => {
     setLoadingSessions(true);
     setSessionNotice(null);
@@ -61,6 +55,12 @@ export default function ProfileSettingsPage() {
       setLoadingSessions(false);
     }
   };
+
+  useEffect(() => {
+    if (activeTab === "sessions") {
+      void fetchSessions();
+    }
+  }, [activeTab]);
 
   const handleRevokeSession = async (sessionId: string) => {
     setSessionActionPending(true);
@@ -153,7 +153,7 @@ export default function ProfileSettingsPage() {
       </div>
 
       {/* StackBlitz-Style Tab Navigation */}
-      <div className="flex items-center gap-2 border-b border-[#27272a] mb-6">
+      <div className="flex items-center gap-2 border-b border-[#27272a] mb-6 overflow-x-auto whitespace-nowrap">
         <button
           type="button"
           onClick={() => setActiveTab("profile")}

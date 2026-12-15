@@ -82,7 +82,7 @@ function InnerInboxNotificationMenu({
         | undefined;
       if (data?.projectId) {
         setIsOpen(false);
-        navigate(`/project/${encodeURIComponent(data.projectId)}`);
+        navigate(`/projects/${encodeURIComponent(data.projectId)}`);
         return;
       }
     }
@@ -120,7 +120,7 @@ function InnerInboxNotificationMenu({
 
       {isOpen && (
         <div
-          className="ide-inbox-popover absolute right-0 mt-2 w-80 sm:w-96 rounded-lg shadow-2xl border border-[#333333] bg-[#1e1e1e] text-[#cccccc] z-50 overflow-hidden flex flex-col max-h-[480px]"
+          className="ide-inbox-popover fixed inset-x-3 top-14 sm:inset-x-auto sm:top-auto sm:absolute sm:right-0 sm:mt-2 sm:w-96 rounded-lg shadow-2xl border border-[#333333] bg-[#1e1e1e] text-[#cccccc] z-50 overflow-hidden flex flex-col max-h-[min(480px,75dvh)]"
           role="dialog"
           aria-label="Inbox notifications"
         >

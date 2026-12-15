@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Editor as MonacoEditor, type Monaco } from "@monaco-editor/react";
-import type { editor } from "monaco-editor";
+import type { editor, Uri } from "monaco-editor";
 import { MonacoBinding } from "y-monaco";
 import type { Awareness } from "y-protocols/awareness";
 import type { Transaction, YTextEvent } from "yjs";
@@ -19,6 +19,13 @@ import { Code2 } from "lucide-react";
 import { useCodeComments, EditorGutterComments } from "./comments";
 
 type UserState = { name: string; color: string; showName?: boolean };
+export type EditorDiagnostic = {
+  lineNumber: number;
+  column: number;
+  message: string;
+  severity: "error" | "warning" | "info";
+};
+
 type MountedEditor = { fileId: string | null | undefined; editor: editor.IStandaloneCodeEditor; monaco: Monaco };
 
 type EditorProps = {
@@ -31,6 +38,9 @@ type EditorProps = {
   onEditorMount?: (editor: editor.IStandaloneCodeEditor | null) => void;
   focusCommentLine?: number | null;
   onClearFocusCommentLine?: () => void;
+  focusLine?: number | null;
+  onClearFocusLine?: () => void;
+  onDiagnosticsChange?: (fileId: string, diagnostics: EditorDiagnostic[]) => void;
 };
 
 export default function Editor({
@@ -43,6 +53,9 @@ export default function Editor({
   onEditorMount,
   focusCommentLine,
   onClearFocusCommentLine,
+  focusLine,
+  onClearFocusLine,
+  onDiagnosticsChange,
 }: EditorProps) {
   const room = useRoom();
   // Identity and permission come from the signed token, not from the client
@@ -68,6 +81,15 @@ export default function Editor({
   const [pdfUrl, setPdfUrl] = useState<string | null>(null);
   const [pdfError, setPdfError] = useState<string | null>(null);
   const { settings, monacoTheme } = useSettings();
+  const [isCompactViewport, setIsCompactViewport] = useState(
+    () => typeof window !== "undefined" && window.innerWidth < 768,
+  );
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const onResize = () => setIsCompactViewport(window.innerWidth < 768);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
   const language = fileName ? languageForFilename(fileName) : "plaintext";
 
   const [currentContent, setCurrentContent] = useState<string>(() => {
@@ -76,6 +98,7 @@ export default function Editor({
 
   useEffect(() => {
     if (!doc || !fileId) {
+      // oxlint-disable-next-line react/set-state-in-effect
       setCurrentContent("");
       return;
     }
@@ -138,6 +161,50 @@ export default function Editor({
       onEditorMount?.(null);
     };
   }, [editorInstance, onEditorMount]);
+
+  // Jump to line when requested by Search or Problems panel
+  useEffect(() => {
+    if (!focusLine || !editorInstance || mountedFileId !== fileId) return;
+    editorInstance.revealLineInCenter(focusLine);
+    editorInstance.setPosition({ lineNumber: focusLine, column: 1 });
+    editorInstance.focus();
+    onClearFocusLine?.();
+  }, [focusLine, editorInstance, mountedFileId, fileId, onClearFocusLine]);
+
+  // Forward Monaco marker diagnostics to parent Problems panel
+  useEffect(() => {
+    if (!editorInstance || !monacoInstance || !fileId || mountedFileId !== fileId || !onDiagnosticsChange) return;
+    const model = editorInstance.getModel();
+    if (!model) return;
+
+    const pushMarkers = () => {
+      const markers = monacoInstance.editor.getModelMarkers({ resource: model.uri }) as editor.IMarker[];
+      const mapped: EditorDiagnostic[] = markers
+        .filter((m: editor.IMarker) => m.severity >= monacoInstance.MarkerSeverity.Info)
+        .map((m: editor.IMarker) => ({
+          lineNumber: m.startLineNumber,
+          column: m.startColumn,
+          message: m.message,
+          severity:
+            m.severity === monacoInstance.MarkerSeverity.Error
+              ? "error"
+              : m.severity === monacoInstance.MarkerSeverity.Warning
+                ? "warning"
+                : "info",
+        }));
+      onDiagnosticsChange(fileId, mapped);
+    };
+
+    pushMarkers();
+    const disposable = monacoInstance.editor.onDidChangeMarkers((uris: readonly Uri[]) => {
+      if (uris.some((u: Uri) => u.toString() === model.uri.toString())) {
+        pushMarkers();
+      }
+    });
+    return () => {
+      disposable.dispose();
+    };
+  }, [editorInstance, monacoInstance, fileId, mountedFileId, onDiagnosticsChange]);
 
   const handleEditorMount = useCallback(
     (editor: editor.IStandaloneCodeEditor, monaco: Monaco) => {
@@ -382,7 +449,7 @@ export default function Editor({
               lineNumbers: settings.lineNumbers,
               automaticLayout: true,
               minimap: {
-                enabled: settings.minimap,
+                enabled: settings.minimap && !isCompactViewport,
                 renderCharacters: true,
                 side: "right",
                 showSlider: "mouseover",

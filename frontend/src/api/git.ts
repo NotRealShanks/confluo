@@ -62,6 +62,10 @@ export function gitDiscard(projectId: string, paths?: string[]): Promise<void> {
   });
 }
 
+export function gitTree(projectId: string): Promise<Record<string, string>> {
+  return apiFetch<Record<string, string>>(`/api/git/${projectId}/tree`);
+}
+
 export function gitCommit(projectId: string, message: string): Promise<void> {
   return apiFetch<void>(`/api/git/${projectId}/commit`, {
     method: "POST",

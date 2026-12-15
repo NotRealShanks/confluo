@@ -206,31 +206,28 @@ describe("Terminal / BottomPanel Expansion, Layout & Accessibility", () => {
     expect(document.body.classList.contains("is-resizing-panel")).toBe(false);
   });
 
-  it("clarifies activity bar icons: enables functional buttons and disables placeholders", () => {
+  it("clarifies activity bar icons: enables Search, Source Control, Run, Explorer, and Settings", () => {
     render(
       <SettingsProvider>
         <CollaborativeWorkspace projectId="p-1" canRun={true} />
       </SettingsProvider>,
     );
 
-    // Explorer and Settings are functional and enabled
     const explorerBtn = screen.getByLabelText("Explorer");
+    const searchBtn = screen.getByLabelText("Search");
+    const sourceControlBtn = screen.getByLabelText("Source Control");
+    const runBtn = screen.getByLabelText("Run Code");
     const settingsBtn = screen.getByLabelText("Settings");
+
     expect(explorerBtn.hasAttribute("disabled")).toBe(false);
+    expect(searchBtn.hasAttribute("disabled")).toBe(false);
+    expect(sourceControlBtn.hasAttribute("disabled")).toBe(false);
+    expect(runBtn.hasAttribute("disabled")).toBe(false);
     expect(settingsBtn.hasAttribute("disabled")).toBe(false);
 
-    // Search, Source Control, and Run and Debug are disabled placeholders
-    const searchBtn = screen.getByLabelText("Search (Unavailable)");
-    const sourceControlBtn = screen.getByLabelText("Source Control");
-    const runDebugBtn = screen.getByLabelText("Run and Debug (Unavailable)");
-
-    expect(searchBtn.hasAttribute("disabled")).toBe(true);
-    expect(sourceControlBtn.hasAttribute("disabled")).toBe(false);
-    expect(runDebugBtn.hasAttribute("disabled")).toBe(true);
-
-    expect(searchBtn.getAttribute("title")).toMatch(/Coming soon/i);
-    expect(sourceControlBtn.getAttribute("title")).toBe("Source Control");
-    expect(runDebugBtn.getAttribute("title")).toMatch(/Debugger unavailable/i);
+    // Clicking Search opens the Workspace Search sidebar
+    fireEvent.click(searchBtn);
+    expect(screen.getByPlaceholderText(/Search across files/i)).toBeDefined();
   });
 
   it("displays clear deferred explanation for interactive terminal tab", () => {

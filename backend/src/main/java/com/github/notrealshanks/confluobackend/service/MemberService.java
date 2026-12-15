@@ -210,7 +210,16 @@ public class MemberService {
     }
 
     public void acceptInvitation(String callerId, String projectId) {
-        projectService.requireAccess(callerId, projectId);
+        Access access = projectService.requireAccess(callerId, projectId);
+        if (projectActivityService != null) {
+            projectActivityService.recordActivity(
+                    projectId,
+                    callerId,
+                    ProjectActivityType.MEMBER_JOINED,
+                    null,
+                    Map.of("role", access.role().name())
+            );
+        }
     }
 
     private void saveMembers(Project project, List<ProjectMember> members) {

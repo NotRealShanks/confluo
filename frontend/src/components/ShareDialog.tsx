@@ -355,7 +355,7 @@ export default function ShareDialog({ projectId, projectRole, onClose, onRoleCha
           <p className="mt-1 text-xs text-gray-500">
             Anyone with an active link can view this project without editing.
           </p>
-          <div className="mt-3 flex items-end gap-2">
+          <div className="mt-3 flex flex-wrap sm:flex-nowrap items-end gap-2">
             <label className="min-w-0 flex-1 text-xs font-medium text-gray-600">
               Expires (optional)
               <input
@@ -445,7 +445,7 @@ export default function ShareDialog({ projectId, projectRole, onClose, onRoleCha
             <ul className="mt-2 divide-y divide-gray-100">
               {members.map((member) => (
                 <li key={member.userId} className="py-3">
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap sm:flex-nowrap items-center gap-2">
                     <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gray-100 text-sm font-semibold text-gray-600">
                       {member.name.charAt(0).toUpperCase()}
                     </div>
@@ -464,7 +464,7 @@ export default function ShareDialog({ projectId, projectRole, onClose, onRoleCha
                         Owner
                       </span>
                     ) : (
-                      <div className="flex shrink-0 items-center gap-2">
+                      <div className="flex flex-wrap shrink-0 items-center gap-1.5 sm:gap-2">
                         <select
                           aria-label={`Role for ${member.name}`}
                           value={member.role}
