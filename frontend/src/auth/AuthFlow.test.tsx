@@ -6,6 +6,7 @@ import { AuthProvider } from "./AuthProvider";
 import { clearToken } from "./token";
 import RequireAuth from "../components/RequireAuth";
 import Login from "../pages/Login";
+import OAuthCallback from "../pages/OAuthCallback";
 import Signup from "../pages/Signup";
 import type { User } from "../api/types";
 
@@ -171,5 +172,52 @@ describe("AuthProvider, Login & Signup Dashboard Routing", () => {
     await waitFor(() => {
       expect(screen.getByText("Reloaded Dashboard")).toBeDefined();
     });
+  });
+
+  it("retries transient profile load failure in OAuthCallback and reaches /dashboard", async () => {
+    window.history.replaceState(null, "", "/oauth/callback#token=jwt-oauth-1");
+    let meCalls = 0;
+
+    const fetchMock = vi.fn((input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.endsWith("/api/auth/refresh")) {
+        return Promise.resolve(new Response("{}", { status: 401 }));
+      }
+      if (url.endsWith("/api/users/me")) {
+        meCalls += 1;
+        if (meCalls === 1) {
+          return Promise.resolve(new Response("{}", { status: 502 }));
+        }
+        return Promise.resolve(
+          new Response(JSON.stringify(testUser), {
+            status: 200,
+            headers: { "Content-Type": "application/json" },
+          }),
+        );
+      }
+      return Promise.resolve(new Response("{}", { status: 404 }));
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(
+      <MemoryRouter initialEntries={["/oauth/callback"]}>
+        <AuthProvider>
+          <Routes>
+            <Route path="/oauth/callback" element={<OAuthCallback />} />
+            <Route path="/login" element={<Login />} />
+            <Route element={<RequireAuth />}>
+              <Route path="/dashboard" element={<div>OAuth Dashboard Loaded</div>} />
+            </Route>
+          </Routes>
+        </AuthProvider>
+      </MemoryRouter>,
+    );
+
+    await waitFor(
+      () => {
+        expect(screen.getByText("OAuth Dashboard Loaded")).toBeDefined();
+      },
+      { timeout: 2500 },
+    );
   });
 });

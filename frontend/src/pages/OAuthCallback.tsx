@@ -21,9 +21,15 @@ export default function OAuthCallback() {
       navigate("/login?error=missing_token", { replace: true });
       return;
     }
-    void signIn(token).then((ok) => {
-      navigate(ok ? "/dashboard" : "/login?error=oauth_failed", { replace: true });
-    });
+
+    void (async () => {
+      let ok = await signIn(token);
+      if (!ok) {
+        await new Promise((r) => setTimeout(r, 600));
+        ok = await signIn(token);
+      }
+      navigate(ok ? "/dashboard" : "/login?error=profile_fetch_failed", { replace: true });
+    })();
   }, [signIn, navigate]);
 
   return (

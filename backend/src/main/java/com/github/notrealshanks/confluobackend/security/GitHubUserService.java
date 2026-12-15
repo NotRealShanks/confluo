@@ -67,6 +67,7 @@ public class GitHubUserService implements OAuth2UserService<OAuth2UserRequest, O
                     .uri("/user/emails")
                     .header(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken)
                     .header(HttpHeaders.ACCEPT, "application/vnd.github+json")
+                    .header(HttpHeaders.USER_AGENT, "Confluo-OAuth-Client")
                     .retrieve()
                     .body(new ParameterizedTypeReference<List<Map<String, Object>>>() {
                     });

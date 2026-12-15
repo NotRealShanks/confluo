@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
+import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.security.web.authentication.AuthenticationFailureHandler;
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
@@ -15,6 +16,7 @@ import com.github.notrealshanks.confluobackend.exception.OAuthLoginException;
 import com.github.notrealshanks.confluobackend.model.User;
 import com.github.notrealshanks.confluobackend.service.OAuthUserService;
 import com.github.notrealshanks.confluobackend.service.OAuthUserService.Profile;
+import com.github.notrealshanks.confluobackend.service.UserSessionService;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -27,24 +29,41 @@ public class OAuth2LoginHandler implements AuthenticationSuccessHandler, Authent
 
     private final OAuthUserService oAuthUserService;
     private final JwtService jwtService;
-    private final com.github.notrealshanks.confluobackend.service.UserSessionService userSessionService;
+    private final UserSessionService userSessionService;
+    private final CookieOAuth2AuthorizationRequestRepository cookieOAuth2AuthorizationRequestRepository;
     private final String frontendUrl;
 
     public OAuth2LoginHandler(
             OAuthUserService oAuthUserService,
             JwtService jwtService,
-            com.github.notrealshanks.confluobackend.service.UserSessionService userSessionService,
+            UserSessionService userSessionService,
+            CookieOAuth2AuthorizationRequestRepository cookieOAuth2AuthorizationRequestRepository,
             @Value("${app.frontend-url:http://localhost:5173}") String frontendUrl) {
         this.oAuthUserService = oAuthUserService;
         this.jwtService = jwtService;
         this.userSessionService = userSessionService;
-        this.frontendUrl = frontendUrl == null ? "http://localhost:5173" : frontendUrl.trim().replaceAll("^\"|\"$", "").replaceAll("/+$", "");
+        this.cookieOAuth2AuthorizationRequestRepository = cookieOAuth2AuthorizationRequestRepository;
+        this.frontendUrl = normalizePrimaryFrontendUrl(frontendUrl);
+    }
+
+    private static String normalizePrimaryFrontendUrl(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return "http://localhost:5173";
+        }
+        for (String candidate : raw.split(",")) {
+            String trimmed = candidate.trim().replaceAll("^\"|\"$", "").replaceAll("/+$", "");
+            if (!trimmed.isBlank()) {
+                return trimmed;
+            }
+        }
+        return "http://localhost:5173";
     }
 
     @Override
     public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response,
                                         Authentication authentication) throws IOException {
         invalidateSession(request);
+        cookieOAuth2AuthorizationRequestRepository.removeAuthorizationRequestCookies(request, response);
 
         OAuth2AuthenticationToken token = (OAuth2AuthenticationToken) authentication;
         try {
@@ -62,8 +81,23 @@ public class OAuth2LoginHandler implements AuthenticationSuccessHandler, Authent
     public void onAuthenticationFailure(HttpServletRequest request, HttpServletResponse response,
                                         AuthenticationException exception) throws IOException {
         invalidateSession(request);
-        log.warn("OAuth login failed: {}", exception.getMessage());
-        response.sendRedirect(frontendUrl + "/login?error=oauth_failed");
+        cookieOAuth2AuthorizationRequestRepository.removeAuthorizationRequestCookies(request, response);
+
+        String errorCode = "oauth_failed";
+        if (exception instanceof OAuth2AuthenticationException oauthEx && oauthEx.getError() != null) {
+            String providerCode = oauthEx.getError().getErrorCode();
+            log.warn("OAuth login failed [code={}]: {}", providerCode, oauthEx.getError().getDescription(), exception);
+            errorCode = switch (providerCode) {
+                case "authorization_request_not_found" -> "oauth_session_expired";
+                case "access_denied" -> "access_denied";
+                case "email_fetch_failed" -> "email_fetch_failed";
+                default -> "oauth_failed";
+            };
+        } else {
+            log.warn("OAuth login failed: {}", exception.getMessage(), exception);
+        }
+
+        response.sendRedirect(frontendUrl + "/login?error=" + errorCode);
     }
 
     private Profile toProfile(String registrationId, OAuth2User user) {

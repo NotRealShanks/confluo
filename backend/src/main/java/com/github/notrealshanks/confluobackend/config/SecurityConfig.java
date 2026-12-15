@@ -22,6 +22,7 @@ import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import com.github.notrealshanks.confluobackend.repository.ShareLinkRepository;
+import com.github.notrealshanks.confluobackend.security.CookieOAuth2AuthorizationRequestRepository;
 import com.github.notrealshanks.confluobackend.security.GitHubUserService;
 import com.github.notrealshanks.confluobackend.security.JwtAuthFilter;
 import com.github.notrealshanks.confluobackend.security.JwtService;
@@ -37,7 +38,8 @@ public class SecurityConfig {
             JwtService jwtService,
             ShareLinkRepository shareLinkRepository,
             OAuth2LoginHandler oauthHandler,
-            GitHubUserService gitHubUserService) throws Exception {
+            GitHubUserService gitHubUserService,
+            CookieOAuth2AuthorizationRequestRepository cookieOAuth2AuthorizationRequestRepository) throws Exception {
         http
                 // Stateless bearer-token API: no cookies, so no CSRF surface
                 .csrf(AbstractHttpConfigurer::disable)
@@ -49,6 +51,8 @@ public class SecurityConfig {
                         .requestMatchers("/api/auth/**", "/api/share-links/exchange", "/error").permitAll()
                         .anyRequest().authenticated())
                 .oauth2Login(oauth -> oauth
+                        .authorizationEndpoint(authz -> authz
+                                .authorizationRequestRepository(cookieOAuth2AuthorizationRequestRepository))
                         // Google is OIDC and bypasses this; it only serves plain OAuth2 providers like GitHub
                         .userInfoEndpoint(info -> info.userService(gitHubUserService))
                         .successHandler(oauthHandler)
