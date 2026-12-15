@@ -1,9 +1,11 @@
-import { useState, useEffect, useRef } from "react";
-import { Play, Sparkles, MessageSquare, Terminal, CheckCircle2, Globe, RotateCcw } from "lucide-react";
+import { useState, useEffect, useRef, type KeyboardEvent } from "react";
+import { Play, Sparkles, MessageSquare, Terminal, CheckCircle2, Globe, RotateCcw, Bot } from "lucide-react";
+import { useVesperRevert, type TextHighlightRange, type VesperPhase } from "./useVesperRevert";
 
 type DemoFileKey = "consensus.ts" | "server.py" | "index.html";
 
 const CODE_LINE_6_TARGET = "  return Promise.all(nodes.map(n => n.syncState()));";
+const PYTHON_LINE_6_TARGET = 'async def healthcheck(): return { "sandbox": "ready", "latency_ms": 1.8 }';
 const ALEX_COMMENT_TARGET = "  // Alex: Verified with E2B cloud sandbox (3ms latency)";
 
 const FILE_RUN_OUTPUTS: Record<DemoFileKey, string[]> = {
@@ -28,6 +30,106 @@ const FILE_RUN_OUTPUTS: Record<DemoFileKey, string[]> = {
   ],
 };
 
+interface EditableBotLineProps {
+  text: string;
+  phase: VesperPhase;
+  caretIndex: number;
+  highlightRange: TextHighlightRange | null;
+  isEditing: boolean;
+  ariaLabel: string;
+  onStartEdit: () => void;
+  onEndEdit: () => void;
+  onChange: (nextValue: string) => void;
+}
+
+function EditableBotLine({
+  text,
+  phase,
+  caretIndex,
+  highlightRange,
+  isEditing,
+  ariaLabel,
+  onStartEdit,
+  onEndEdit,
+  onChange,
+}: EditableBotLineProps) {
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const isReverting = phase === "deleting" || phase === "typing";
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === "Enter" || event.key === "Escape") {
+      event.preventDefault();
+      inputRef.current?.blur();
+      onEndEdit();
+    }
+  };
+
+  if (isEditing && !isReverting) {
+    return (
+      <input
+        ref={inputRef}
+        type="text"
+        value={text}
+        aria-label={ariaLabel}
+        autoFocus
+        enterKeyHint="done"
+        onChange={(e) => onChange(e.target.value)}
+        onBlur={onEndEdit}
+        onKeyDown={handleKeyDown}
+        className="w-full min-w-[240px] bg-violet-950/35 text-zinc-100 font-mono text-xs sm:text-[13px] px-2 py-0.5 rounded border border-violet-400/60 caret-violet-300 outline-none selection:bg-violet-500/35"
+      />
+    );
+  }
+
+  const safeCaret = Math.max(0, Math.min(text.length, caretIndex));
+
+  const renderTokens = () => {
+    if (highlightRange && highlightRange.end > highlightRange.start) {
+      const hStart = Math.max(0, Math.min(text.length, highlightRange.start));
+      const hEnd = Math.max(hStart, Math.min(text.length, highlightRange.end));
+      return (
+        <>
+          <span className="text-zinc-200">{text.slice(0, hStart)}</span>
+          <span className="rounded bg-violet-500/30 text-violet-100 ring-1 ring-violet-400/50">
+            {text.slice(hStart, hEnd)}
+          </span>
+          <span className="relative inline-block align-middle">
+            <span className="inline-block w-[2px] h-4 bg-violet-300 align-middle animate-pulse shadow-[0_0_10px_rgba(167,139,250,0.9)]" />
+            <span className="absolute -top-5 left-0 rounded-sm bg-violet-600 px-1.5 py-0.2 text-[9px] font-sans font-bold text-white shadow-sm pointer-events-none select-none tracking-tight whitespace-nowrap">
+              Vesper
+            </span>
+          </span>
+          <span className="text-zinc-200">{text.slice(hEnd)}</span>
+        </>
+      );
+    }
+
+    return (
+      <>
+        <span className="text-zinc-200">{text.slice(0, safeCaret)}</span>
+        <span className="relative inline-block align-middle">
+          <span className="inline-block w-[2px] h-4 bg-violet-400 align-middle animate-pulse shadow-[0_0_10px_rgba(167,139,250,0.9)]" />
+          <span className="absolute -top-5 left-0 rounded-sm bg-violet-600 px-1.5 py-0.2 text-[9px] font-sans font-bold text-white shadow-sm pointer-events-none select-none tracking-tight whitespace-nowrap">
+            Vesper
+          </span>
+        </span>
+        <span className="text-zinc-200">{text.slice(safeCaret)}</span>
+      </>
+    );
+  };
+
+  return (
+    <button
+      type="button"
+      onClick={onStartEdit}
+      title="Click to edit code — Vesper restores baseline"
+      className="relative flex-1 text-left whitespace-pre cursor-text rounded px-1 -mx-1 hover:bg-white/[0.04] transition-colors focus-visible:outline-2 focus-visible:outline-violet-400"
+    >
+      {renderTokens()}
+    </button>
+  );
+}
+
 export function MultiplayerMockEditor() {
   const [activeFile, setActiveFile] = useState<DemoFileKey>("consensus.ts");
   const [typedElena, setTypedElena] = useState("");
@@ -36,14 +138,36 @@ export function MultiplayerMockEditor() {
   const [terminalOpen, setTerminalOpen] = useState(false);
   const [isRunning, setIsRunning] = useState(false);
   const [terminalLines, setTerminalLines] = useState<string[]>([]);
+  const [editingFileLine, setEditingFileLine] = useState<DemoFileKey | null>(null);
   const runTimersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
+
+  const consensusRevert = useVesperRevert({
+    originalText: CODE_LINE_6_TARGET,
+    idleDelayMs: 750,
+    stepMs: 32,
+    onRevertStart: () => setEditingFileLine(null),
+  });
+
+  const pythonRevert = useVesperRevert({
+    originalText: PYTHON_LINE_6_TARGET,
+    idleDelayMs: 750,
+    stepMs: 32,
+    onRevertStart: () => setEditingFileLine(null),
+  });
+
+  const isUserEditingCode =
+    editingFileLine !== null ||
+    consensusRevert.phase !== "idle" ||
+    pythonRevert.phase !== "idle";
+
+  const vesperActiveInEditor = consensusRevert.isReverting || pythonRevert.isReverting;
 
   useEffect(() => {
     const prefersReducedMotion =
       typeof window !== "undefined" &&
       window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
 
-    if (prefersReducedMotion) {
+    if (prefersReducedMotion || isUserEditingCode) {
       // oxlint-disable-next-line react/set-state-in-effect
       setTypedElena(CODE_LINE_6_TARGET);
       setTypedAlex(ALEX_COMMENT_TARGET);
@@ -82,7 +206,7 @@ export function MultiplayerMockEditor() {
       clearInterval(interval);
       clearTimeout(timeout);
     };
-  }, []);
+  }, [isUserEditingCode]);
 
   useEffect(() => {
     return () => {
@@ -165,6 +289,16 @@ export function MultiplayerMockEditor() {
               title="Alex (Editing)"
             >
               A
+            </div>
+            <div
+              className={`flex h-6 w-6 items-center justify-center rounded-full border-2 border-[#121318] text-[10px] font-bold text-white shadow-sm transition-all ${
+                vesperActiveInEditor
+                  ? "bg-violet-500 scale-110 ring-2 ring-violet-400/60"
+                  : "bg-violet-700/80"
+              }`}
+              title="Vesper (CRDT Sentinel Bot)"
+            >
+              V
             </div>
           </div>
 
@@ -266,18 +400,59 @@ export function MultiplayerMockEditor() {
               </div>
             )}
 
-            {/* Line 6 - Elena Typing */}
-            <div className="flex items-center gap-4 bg-indigo-950/25 -mx-4 sm:-mx-6 px-4 sm:px-6 py-0.5 border-l-2 border-indigo-500">
-              <span className="w-6 shrink-0 text-right text-indigo-400/90 font-bold select-none">6</span>
-              <span className="relative pl-4 whitespace-pre">
-                <span className="text-zinc-200">{typedElena}</span>
-                <span className="relative inline-block align-middle ml-0.5">
-                  <span className="inline-block w-[2px] h-4 bg-indigo-400 align-middle animate-pulse" />
-                  <span className="absolute -top-5 left-0 rounded-sm bg-indigo-500 px-1.5 py-0.2 text-[9px] font-sans font-bold text-white shadow-sm pointer-events-none select-none tracking-tight">
-                    Elena
-                  </span>
-                </span>
+            {/* Line 6 - Elena Typing / Interactive Vesper Guard */}
+            <div
+              className={`flex items-center gap-4 -mx-4 sm:-mx-6 px-4 sm:px-6 py-0.5 border-l-2 transition-colors ${
+                editingFileLine === "consensus.ts" || consensusRevert.phase !== "idle"
+                  ? "bg-violet-950/35 border-violet-400"
+                  : "bg-indigo-950/25 border-indigo-500"
+              }`}
+            >
+              <span
+                className={`w-6 shrink-0 text-right font-bold select-none ${
+                  editingFileLine === "consensus.ts" || consensusRevert.phase !== "idle"
+                    ? "text-violet-300"
+                    : "text-indigo-400/90"
+                }`}
+              >
+                6
               </span>
+              {editingFileLine === "consensus.ts" || consensusRevert.phase !== "idle" ? (
+                <div className="pl-2 flex-1 flex items-center min-w-0">
+                  <EditableBotLine
+                    text={consensusRevert.text}
+                    phase={consensusRevert.phase}
+                    caretIndex={consensusRevert.caretIndex}
+                    highlightRange={consensusRevert.highlightRange}
+                    isEditing={editingFileLine === "consensus.ts"}
+                    ariaLabel="Edit consensus.ts line 6"
+                    onStartEdit={() => {
+                      consensusRevert.cancelTimers();
+                      setEditingFileLine("consensus.ts");
+                    }}
+                    onEndEdit={() => {
+                      setEditingFileLine((prev) => (prev === "consensus.ts" ? null : prev));
+                      consensusRevert.nudgeRevert(280);
+                    }}
+                    onChange={consensusRevert.handleUserChange}
+                  />
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setEditingFileLine("consensus.ts")}
+                  title="Click line 6 to edit — Vesper restores CRDT state"
+                  className="relative pl-4 whitespace-pre text-left flex-1 cursor-text rounded hover:bg-white/[0.04] transition-colors"
+                >
+                  <span className="text-zinc-200">{typedElena}</span>
+                  <span className="relative inline-block align-middle ml-0.5">
+                    <span className="inline-block w-[2px] h-4 bg-indigo-400 align-middle animate-pulse" />
+                    <span className="absolute -top-5 left-0 rounded-sm bg-indigo-500 px-1.5 py-0.2 text-[9px] font-sans font-bold text-white shadow-sm pointer-events-none select-none tracking-tight">
+                      Elena
+                    </span>
+                  </span>
+                </button>
+              )}
             </div>
 
             <div className="flex items-center gap-4">
@@ -330,18 +505,51 @@ export function MultiplayerMockEditor() {
               <span className="w-6 shrink-0 text-right text-zinc-600 select-none">5</span>
               <span className="text-amber-300">@app.get(&quot;/status&quot;)</span>
             </div>
-            <div className="flex items-center gap-4 bg-indigo-950/25 -mx-4 sm:-mx-6 px-4 sm:px-6 py-0.5 border-l-2 border-indigo-500">
+            <div
+              className={`flex items-center gap-4 -mx-4 sm:-mx-6 px-4 sm:px-6 py-0.5 border-l-2 transition-colors ${
+                editingFileLine === "server.py" || pythonRevert.phase !== "idle"
+                  ? "bg-violet-950/35 border-violet-400"
+                  : "bg-indigo-950/25 border-indigo-500"
+              }`}
+            >
               <span className="w-6 shrink-0 text-right text-indigo-400 font-bold select-none">6</span>
-              <span>
-                <span className="text-indigo-400">async def</span>{" "}
-                <span className="text-blue-400">healthcheck</span>():{" "}
-                <span className="text-indigo-400">return</span> {"{ "}
-                <span className="text-emerald-300">&quot;sandbox&quot;</span>:{" "}
-                <span className="text-emerald-300">&quot;ready&quot;</span>,{" "}
-                <span className="text-emerald-300">&quot;latency_ms&quot;</span>:{" "}
-                <span className="text-amber-300">1.8</span>
-                {" }"}
-              </span>
+              {editingFileLine === "server.py" || pythonRevert.phase !== "idle" ? (
+                <div className="flex-1 flex items-center min-w-0">
+                  <EditableBotLine
+                    text={pythonRevert.text}
+                    phase={pythonRevert.phase}
+                    caretIndex={pythonRevert.caretIndex}
+                    highlightRange={pythonRevert.highlightRange}
+                    isEditing={editingFileLine === "server.py"}
+                    ariaLabel="Edit server.py line 6"
+                    onStartEdit={() => {
+                      pythonRevert.cancelTimers();
+                      setEditingFileLine("server.py");
+                    }}
+                    onEndEdit={() => {
+                      setEditingFileLine((prev) => (prev === "server.py" ? null : prev));
+                      pythonRevert.nudgeRevert(280);
+                    }}
+                    onChange={pythonRevert.handleUserChange}
+                  />
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setEditingFileLine("server.py")}
+                  title="Click line 6 to edit — Vesper restores baseline"
+                  className="text-left flex-1 cursor-text rounded hover:bg-white/[0.04] transition-colors"
+                >
+                  <span className="text-indigo-400">async def</span>{" "}
+                  <span className="text-blue-400">healthcheck</span>():{" "}
+                  <span className="text-indigo-400">return</span> {"{ "}
+                  <span className="text-emerald-300">&quot;sandbox&quot;</span>:{" "}
+                  <span className="text-emerald-300">&quot;ready&quot;</span>,{" "}
+                  <span className="text-emerald-300">&quot;latency_ms&quot;</span>:{" "}
+                  <span className="text-amber-300">1.8</span>
+                  {" }"}
+                </button>
+              )}
             </div>
           </>
         )}
@@ -419,16 +627,23 @@ export function MultiplayerMockEditor() {
       )}
 
       {/* Subtle Bottom Status Bar */}
-      <div className="flex items-center justify-between border-t border-white/[0.06] bg-[#0b0c10] px-4 py-2 text-[10px] font-mono text-zinc-500">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] bg-[#0b0c10] px-4 py-2 text-[10px] font-mono text-zinc-500">
         <div className="flex items-center gap-3">
-          <span className="flex items-center gap-1 text-emerald-400/90">
-            <Sparkles size={10} />
-            <span>Yjs Synced</span>
-          </span>
+          {vesperActiveInEditor ? (
+            <span className="flex items-center gap-1 text-violet-300 font-semibold">
+              <Bot size={11} className="animate-pulse" />
+              <span>Vesper reverting line 6…</span>
+            </span>
+          ) : (
+            <span className="flex items-center gap-1 text-emerald-400/90">
+              <Sparkles size={10} />
+              <span>Yjs Synced</span>
+            </span>
+          )}
           <span className="hidden sm:inline text-zinc-700">|</span>
-          <span className="hidden sm:inline">UTF-8 • LF • Click Run or Gutter Comment</span>
+          <span className="hidden sm:inline">UTF-8 • Click line 6 to edit (Vesper auto-restores)</span>
         </div>
-        <div>2 collaborators active</div>
+        <div>3 collaborators active</div>
       </div>
     </div>
   );
