@@ -81,7 +81,7 @@ export function HeroSection() {
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.08, ease: "easeOut" }}
-            className="font-display text-4xl sm:text-6xl md:text-[4.25rem] font-bold tracking-[-0.035em] text-white max-w-4xl leading-[1.12] w-full flex flex-col items-center"
+            className="font-display text-4xl sm:text-6xl md:text-[4.25rem] font-bold tracking-[-0.035em] text-white max-w-4xl leading-[1.08] w-full flex flex-col items-center gap-2 sm:gap-2.5"
           >
             <VesperHeadlineLine
               text={line1.text}
@@ -167,47 +167,6 @@ export function HeroSection() {
               <ChevronDown size={14} className="text-zinc-400" />
             </a>
           </motion.div>
-
-          {/* Interactive Bot Status & Trust Micro-cues */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.5, delay: 0.32 }}
-            className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[11px] font-mono text-zinc-500"
-          >
-            <span
-              aria-live="polite"
-              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 transition-colors ${
-                vesperReverting
-                  ? "border-violet-400/50 bg-violet-500/15 text-violet-200"
-                  : anyWaiting
-                    ? "border-amber-400/40 bg-amber-500/10 text-amber-200"
-                    : "border-white/10 bg-white/[0.03] text-zinc-400"
-              }`}
-            >
-              <Bot size={12} className={vesperReverting ? "text-violet-300 animate-pulse" : "text-violet-400"} />
-              <span>
-                {vesperReverting
-                  ? "Vesper spawned — restoring canonical sync"
-                  : anyWaiting
-                    ? "Edit detected — Vesper standing by…"
-                    : "Click headline or code to edit — Vesper restores sync"}
-              </span>
-            </span>
-
-            <span className="inline-flex items-center gap-1.5">
-              <Zap size={12} className="text-indigo-400" />
-              <span>Zero local setup</span>
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <Terminal size={12} className="text-emerald-400" />
-              <span>10+ cloud runtimes</span>
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <ShieldCheck size={12} className="text-zinc-400" />
-              <span>IndexedDB crash recovery</span>
-            </span>
-          </motion.div>
         </div>
 
         {/* Obsidian Floor Reflection & 3D Dark-Glass Prism Stage */}
@@ -219,12 +178,53 @@ export function HeroSection() {
           vesperActive={vesperReverting}
         />
 
+        {/* Interactive Bot Status & Trust Micro-cues (placed calmly below the obsidian stage) */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.5, delay: 0.32 }}
+          className="mt-2 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[11px] font-mono text-zinc-500"
+        >
+          <span
+            aria-live="polite"
+            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 transition-colors ${
+              vesperReverting
+                ? "border-violet-400/50 bg-violet-500/15 text-violet-200"
+                : anyWaiting
+                  ? "border-amber-400/40 bg-amber-500/10 text-amber-200"
+                  : "border-white/10 bg-white/[0.03] text-zinc-400"
+            }`}
+          >
+            <Bot size={12} className={vesperReverting ? "text-violet-300 animate-pulse" : "text-violet-400"} />
+            <span>
+              {vesperReverting
+                ? "Vesper spawned — restoring canonical sync"
+                : anyWaiting
+                  ? "Edit detected — Vesper standing by…"
+                  : "Click headline or code to edit — Vesper restores sync"}
+            </span>
+          </span>
+
+          <span className="inline-flex items-center gap-1.5">
+            <Zap size={12} className="text-indigo-400" />
+            <span>Zero local setup</span>
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <Terminal size={12} className="text-emerald-400" />
+            <span>10+ cloud runtimes</span>
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <ShieldCheck size={12} className="text-zinc-400" />
+            <span>IndexedDB crash recovery</span>
+          </span>
+        </motion.div>
+
         {/* Live Interactive Multiplayer Workbench */}
         <motion.div
           initial={{ opacity: 0, y: 32 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.65, delay: 0.35, ease: "easeOut" }}
-          className="mt-6 sm:mt-8"
+          className="mt-8 sm:mt-10"
         >
           <MultiplayerMockEditor />
         </motion.div>

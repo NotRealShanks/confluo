@@ -445,12 +445,14 @@ export function MultiplayerMockEditor() {
                   className="relative pl-4 whitespace-pre text-left flex-1 cursor-text rounded hover:bg-white/[0.04] transition-colors"
                 >
                   <span className="text-zinc-200">{typedElena}</span>
-                  <span className="relative inline-block align-middle ml-0.5">
-                    <span className="inline-block w-[2px] h-4 bg-indigo-400 align-middle animate-pulse" />
-                    <span className="absolute -top-5 left-0 rounded-sm bg-indigo-500 px-1.5 py-0.2 text-[9px] font-sans font-bold text-white shadow-sm pointer-events-none select-none tracking-tight">
-                      Elena
+                  {typedAlex.length === 0 && (
+                    <span className="relative inline-block align-middle ml-0.5">
+                      <span className="inline-block w-[2px] h-4 bg-indigo-400 align-middle animate-pulse" />
+                      <span className="absolute -top-5 left-0 rounded-sm bg-indigo-500 px-1.5 py-0.2 text-[9px] font-sans font-bold text-white shadow-sm pointer-events-none select-none tracking-tight">
+                        Elena
+                      </span>
                     </span>
-                  </span>
+                  )}
                 </button>
               )}
             </div>
@@ -465,12 +467,14 @@ export function MultiplayerMockEditor() {
               <span className="w-6 shrink-0 text-right text-emerald-400/90 font-bold select-none">8</span>
               <span className="relative whitespace-pre">
                 <span className="text-emerald-300/90">{typedAlex}</span>
-                <span className="relative inline-block align-middle ml-0.5">
-                  <span className="inline-block w-[2px] h-4 bg-emerald-400 align-middle animate-pulse" />
-                  <span className="absolute -top-5 left-0 rounded-sm bg-emerald-500 px-1.5 py-0.2 text-[9px] font-sans font-bold text-white shadow-sm pointer-events-none select-none tracking-tight">
-                    Alex
+                {typedAlex.length > 0 && !isUserEditingCode && (
+                  <span className="relative inline-block align-middle ml-0.5">
+                    <span className="inline-block w-[2px] h-4 bg-emerald-400 align-middle animate-pulse" />
+                    <span className="absolute -top-5 left-0 rounded-sm bg-emerald-500 px-1.5 py-0.2 text-[9px] font-sans font-bold text-white shadow-sm pointer-events-none select-none tracking-tight">
+                      Alex
+                    </span>
                   </span>
-                </span>
+                )}
               </span>
             </div>
           </>

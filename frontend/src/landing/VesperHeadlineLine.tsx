@@ -59,7 +59,7 @@ export function VesperHeadlineLine({
           onChange={(e) => onChange(e.target.value)}
           onBlur={onEndEdit}
           onKeyDown={handleKeyDown}
-          className="w-full max-w-[92vw] sm:max-w-4xl min-h-[44px] bg-transparent text-center font-display font-bold tracking-[-0.035em] leading-[1.06] text-white caret-violet-400 outline-none border-b border-violet-400/60 pb-0.5 selection:bg-violet-500/35"
+          className="w-full max-w-[92vw] sm:max-w-4xl min-h-[44px] rounded-xl bg-white/[0.03] px-2 text-center font-display font-bold tracking-[-0.035em] leading-[1.08] text-white caret-violet-400 outline-none border border-violet-400/35 selection:bg-violet-500/35"
         />
       </span>
     );
