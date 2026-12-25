@@ -1,48 +1,42 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { ArrowRight, Sparkles, ChevronDown, ShieldCheck, Zap, Terminal, Bot } from "lucide-react";
-import { motion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { MultiplayerMockEditor } from "./MultiplayerMockEditor";
 import { HeroReflectionStage } from "./HeroReflectionStage";
-import { VesperHeadlineLine } from "./VesperHeadlineLine";
-import { useVesperRevert } from "./useVesperRevert";
 
 const HERO_LINE_1 = "Code together.";
-const HERO_LINE_2 = "Without the friction.";
-const LINE_2_RESTING_CARET = "Without ".length;
+const HERO_ROTATING_LINES = [
+  "Without the friction.",
+  "Without merge conflicts.",
+  "In isolated sandboxes.",
+  "With instant CRDT sync.",
+  "From any browser.",
+] as const;
+
+const ROTATION_INTERVAL_MS = 3200;
 
 export function HeroSection() {
-  const [editingLine, setEditingLine] = useState<1 | 2 | null>(null);
-  const [lastActiveLine, setLastActiveLine] = useState<1 | 2>(2);
+  const [lineIndex, setLineIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
 
-  const line1 = useVesperRevert({
-    originalText: HERO_LINE_1,
-    idleDelayMs: 750,
-    stepMs: 36,
-    defaultCaretIndex: HERO_LINE_1.length,
-    onRevertStart: () => setEditingLine(null),
-  });
+  useEffect(() => {
+    const prefersReducedMotion =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
 
-  const line2 = useVesperRevert({
-    originalText: HERO_LINE_2,
-    idleDelayMs: 750,
-    stepMs: 36,
-    defaultCaretIndex: LINE_2_RESTING_CARET,
-    onRevertStart: () => setEditingLine(null),
-  });
+    if (prefersReducedMotion || isPaused) {
+      return;
+    }
 
-  const vesperReverting = line1.isReverting || line2.isReverting;
-  const anyWaiting = line1.phase === "waiting" || line2.phase === "waiting";
-  const activeVesperLine: 1 | 2 = line1.isReverting
-    ? 1
-    : line2.isReverting
-      ? 2
-      : lastActiveLine === 1 && line1.isDirty
-        ? 1
-        : 2;
+    const timer = setInterval(() => {
+      setLineIndex((prev) => (prev + 1) % HERO_ROTATING_LINES.length);
+    }, ROTATION_INTERVAL_MS);
 
-  const activeCaretIndex =
-    activeVesperLine === 1 ? line1.caretIndex : line2.caretIndex;
+    return () => clearInterval(timer);
+  }, [isPaused]);
+
+  const activeLine2 = HERO_ROTATING_LINES[lineIndex];
 
   return (
     <section className="relative overflow-hidden pt-12 pb-20 sm:pt-18 sm:pb-28">
@@ -76,62 +70,31 @@ export function HeroSection() {
             <ArrowRight size={11} className="text-zinc-500 group-hover:translate-x-0.5 group-hover:text-violet-300 transition-all" />
           </motion.a>
 
-          {/* Interactive Editable Headline with Liveblocks-inspired Vesper Bot Cursor */}
+          {/* Clean Editorial Headline with Masked Kinetic Auto-Rotating Phrase */}
           <motion.h1
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.08, ease: "easeOut" }}
-            className="font-display text-4xl sm:text-6xl md:text-[4.25rem] font-bold tracking-[-0.035em] text-white max-w-4xl leading-[1.08] w-full flex flex-col items-center gap-2 sm:gap-2.5"
+            onMouseEnter={() => setIsPaused(true)}
+            onMouseLeave={() => setIsPaused(false)}
+            className="font-display text-4xl sm:text-6xl md:text-[4.25rem] font-bold tracking-[-0.035em] text-white max-w-5xl leading-[1.08] w-full flex flex-col items-center"
           >
-            <VesperHeadlineLine
-              text={line1.text}
-              phase={line1.phase}
-              caretIndex={line1.caretIndex}
-              highlightRange={line1.highlightRange}
-              showVesperCaret={line1.isReverting || (lastActiveLine === 1 && line1.phase === "waiting" && editingLine !== 1)}
-              isEditing={editingLine === 1}
-              ariaLabel="Edit hero headline first line"
-              onStartEdit={() => {
-                line1.cancelTimers();
-                setLastActiveLine(1);
-                setEditingLine(1);
-              }}
-              onEndEdit={() => {
-                setEditingLine((prev) => (prev === 1 ? null : prev));
-                line1.nudgeRevert(280);
-              }}
-              onChange={(nextValue) => {
-                setLastActiveLine(1);
-                line1.handleUserChange(nextValue);
-              }}
-            />
+            <span className="block">{HERO_LINE_1}</span>
 
-            <VesperHeadlineLine
-              text={line2.text}
-              phase={line2.phase}
-              caretIndex={line2.caretIndex}
-              highlightRange={line2.highlightRange}
-              showVesperCaret={
-                line2.isReverting ||
-                (!line1.isReverting && editingLine !== 2 && (activeVesperLine === 2 || !line1.isDirty))
-              }
-              isEditing={editingLine === 2}
-              gradient
-              ariaLabel="Edit hero headline second line"
-              onStartEdit={() => {
-                line2.cancelTimers();
-                setLastActiveLine(2);
-                setEditingLine(2);
-              }}
-              onEndEdit={() => {
-                setEditingLine((prev) => (prev === 2 ? null : prev));
-                line2.nudgeRevert(280);
-              }}
-              onChange={(nextValue) => {
-                setLastActiveLine(2);
-                line2.handleUserChange(nextValue);
-              }}
-            />
+            <span className="relative mt-1 sm:mt-1.5 flex w-full min-h-[1.24em] items-center justify-center overflow-hidden">
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.span
+                  key={activeLine2}
+                  initial={{ opacity: 0, y: "42%", filter: "blur(8px)" }}
+                  animate={{ opacity: 1, y: "0%", filter: "blur(0px)" }}
+                  exit={{ opacity: 0, y: "-42%", filter: "blur(8px)" }}
+                  transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                  className="confluo-headline-shimmer inline-block pb-[0.08em] text-transparent bg-clip-text"
+                >
+                  {activeLine2}
+                </motion.span>
+              </AnimatePresence>
+            </span>
           </motion.h1>
 
           {/* Calm, Relaxed Subtext */}
@@ -170,39 +133,18 @@ export function HeroSection() {
         </div>
 
         {/* Obsidian Floor Reflection & 3D Dark-Glass Prism Stage */}
-        <HeroReflectionStage
-          line1={line1.text}
-          line2={line2.text}
-          vesperLine={activeVesperLine}
-          vesperCaretIndex={activeCaretIndex}
-          vesperActive={vesperReverting}
-        />
+        <HeroReflectionStage line1={HERO_LINE_1} line2={activeLine2} />
 
-        {/* Interactive Bot Status & Trust Micro-cues (placed calmly below the obsidian stage) */}
+        {/* Subtle Trust Micro-cues (placed calmly below the obsidian stage) */}
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.5, delay: 0.32 }}
           className="mt-2 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[11px] font-mono text-zinc-500"
         >
-          <span
-            aria-live="polite"
-            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 transition-colors ${
-              vesperReverting
-                ? "border-violet-400/50 bg-violet-500/15 text-violet-200"
-                : anyWaiting
-                  ? "border-amber-400/40 bg-amber-500/10 text-amber-200"
-                  : "border-white/10 bg-white/[0.03] text-zinc-400"
-            }`}
-          >
-            <Bot size={12} className={vesperReverting ? "text-violet-300 animate-pulse" : "text-violet-400"} />
-            <span>
-              {vesperReverting
-                ? "Vesper spawned — restoring canonical sync"
-                : anyWaiting
-                  ? "Edit detected — Vesper standing by…"
-                  : "Click headline or code to edit — Vesper restores sync"}
-            </span>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-0.5 text-zinc-400">
+            <Bot size={12} className="text-violet-400" />
+            <span>Click line 6 below to test Vesper sync guard</span>
           </span>
 
           <span className="inline-flex items-center gap-1.5">

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen, fireEvent, cleanup, act } from "@testing-library/react";
+import { render, screen, fireEvent, cleanup, act, waitFor } from "@testing-library/react";
 import { describe, it, expect, vi, afterEach, beforeAll } from "vitest";
 import { MemoryRouter } from "react-router";
 import LandingPage from "./LandingPage";
@@ -204,9 +204,9 @@ describe("Public LandingPage Component & Modern Experience", () => {
     expect(screen.getByText(/Loved by engineers who ship together/i)).toBeDefined();
   });
 
-  it("spawns Vesper bot to erase visitor edits and mirror live changes in the reflection stage", () => {
+  it("automatically rotates hero headline phrases and syncs them with the reflection stage without a cursor", async () => {
     vi.useFakeTimers();
-    render(
+    const { container } = render(
       <MemoryRouter>
         <AuthContext.Provider
           value={{
@@ -222,29 +222,26 @@ describe("Public LandingPage Component & Modern Experience", () => {
       </MemoryRouter>
     );
 
-    // Click second headline line to edit it
-    const headlineTrigger = screen.getByRole("textbox", { name: /Edit hero headline second line/i });
-    fireEvent.click(headlineTrigger);
+    // No cursor badge rendered inside the hero headline
+    expect(container.querySelector(".confluo-vesper-caret")).toBeNull();
+    expect(container.querySelector("h1")?.textContent).toContain("Without the friction.");
 
-    const headlineInput = screen.getByRole("textbox", { name: /Edit hero headline second line/i });
-    fireEvent.change(headlineInput, { target: { value: "Without any bugs!" } });
-
-    // Reflection immediately mirrors the visitor's custom text
     const reflection = screen.getByTestId("hero-reflection");
-    expect(reflection.textContent).toContain("Without any bugs!");
-
-    // Advance past idle pause so Vesper spawns and starts reverting
-    act(() => {
-      vi.advanceTimersByTime(850);
-    });
-    expect(screen.getByText(/Vesper spawned/i)).toBeDefined();
-
-    // Finish character-by-character revert back to canonical text
-    act(() => {
-      vi.advanceTimersByTime(2500);
-    });
-    expect(screen.getAllByText(/Without the friction\./i).length).toBeGreaterThan(1);
     expect(reflection.textContent).toContain("Without the friction.");
+
+    // Advance past rotation interval, then let AnimatePresence finish exiting/entering
+    act(() => {
+      vi.advanceTimersByTime(3250);
+    });
+    vi.useRealTimers();
+
+    await waitFor(
+      () => {
+        expect(container.querySelector("h1")?.textContent).toContain("Without merge conflicts.");
+        expect(reflection.textContent).toContain("Without merge conflicts.");
+      },
+      { timeout: 2500 },
+    );
   });
 
   it("spawns Vesper to revert visitor edits inside consensus.ts line 6", () => {

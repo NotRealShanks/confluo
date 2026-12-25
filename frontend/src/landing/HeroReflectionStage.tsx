@@ -1,56 +1,16 @@
-import type { ReactNode } from "react";
+import { AnimatePresence, motion } from "motion/react";
 
 interface HeroReflectionStageProps {
   line1: string;
   line2: string;
-  vesperLine: 1 | 2;
-  vesperCaretIndex: number;
-  vesperActive: boolean;
-}
-
-function renderMirroredLine(
-  text: string,
-  showCaretGlow: boolean,
-  caretIndex: number,
-  active: boolean,
-): ReactNode {
-  const safeIndex = Math.max(0, Math.min(text.length, caretIndex));
-  if (!showCaretGlow) {
-    return text || "\u00A0";
-  }
-
-  const before = text.slice(0, safeIndex);
-  const after = text.slice(safeIndex);
-
-  return (
-    <>
-      {before}
-      <span className="relative inline-block w-0 align-baseline">
-        <span
-          className={`absolute -left-[3px] -top-[0.86em] bottom-[0.02em] w-[6px] rounded-full blur-[1.5px] transition-all duration-200 ${
-            active
-              ? "bg-violet-300 shadow-[0_0_28px_rgba(167,139,250,1),0_0_52px_rgba(124,58,237,0.85)]"
-              : "bg-violet-400/80 shadow-[0_0_20px_rgba(139,92,246,0.75)]"
-          }`}
-        />
-      </span>
-      {after}
-    </>
-  );
 }
 
 /**
  * Obsidian glossy reflection stage inspired by Liveblocks' hero:
- * deep-blurred perspective reflection of the live headline with flowing specular
- * light waves sweeping across a dark-glass beveled Confluo prism sculpture.
+ * deep-blurred perspective reflection of the live auto-rotating headline with
+ * flowing specular light waves sweeping across a dark-glass beveled prism.
  */
-export function HeroReflectionStage({
-  line1,
-  line2,
-  vesperLine,
-  vesperCaretIndex,
-  vesperActive,
-}: HeroReflectionStageProps) {
+export function HeroReflectionStage({ line1, line2 }: HeroReflectionStageProps) {
   return (
     <div
       data-testid="hero-reflection"
@@ -59,9 +19,7 @@ export function HeroReflectionStage({
     >
       {/* Flowing ambient obsidian & violet liquid caustics */}
       <div
-        className={`confluo-reflection-flow absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[420px] sm:w-[820px] h-[170px] sm:h-[240px] rounded-full blur-3xl transition-opacity duration-300 ${
-          vesperActive ? "opacity-95" : "opacity-75"
-        }`}
+        className="confluo-reflection-flow absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[420px] sm:w-[820px] h-[170px] sm:h-[240px] rounded-full blur-3xl opacity-80"
         style={{
           background:
             "radial-gradient(ellipse at 50% 45%, rgba(124,58,237,0.28) 0%, rgba(79,70,229,0.12) 42%, rgba(255,255,255,0.03) 62%, transparent 78%)",
@@ -69,25 +27,30 @@ export function HeroReflectionStage({
       />
 
       {/* Mirrored live hero text + ghost CTA silhouettes softened with depth blur */}
-      <div
-        className={`confluo-hero-mirror-mask absolute inset-0 flex items-center justify-center transition-opacity duration-300 ${
-          vesperActive ? "opacity-[0.42]" : "opacity-[0.28]"
-        }`}
-      >
+      <div className="confluo-hero-mirror-mask absolute inset-0 flex items-center justify-center opacity-[0.3]">
         <div className="confluo-hero-mirror-plane flex flex-col items-center text-center blur-[6px] sm:blur-[9px] px-4">
-          {/* Reflected CTA & subtext ghost outline */}
+          {/* Reflected CTA ghost outline */}
           <div className="mb-3 flex items-center gap-3 opacity-35">
             <span className="h-5 w-28 sm:w-36 rounded-full bg-white/60" />
             <span className="h-5 w-24 sm:w-32 rounded-full border border-white/25 bg-white/10" />
           </div>
 
-          {/* Reflected live headline matching upper hero state */}
-          <div className="font-display text-4xl sm:text-6xl md:text-[4.25rem] font-bold tracking-[-0.035em] leading-[1.08] text-white/80 max-w-4xl">
-            <div className="whitespace-pre-wrap break-words">
-              {renderMirroredLine(line1, vesperLine === 1, vesperCaretIndex, vesperActive)}
-            </div>
-            <div className="whitespace-pre-wrap break-words text-indigo-200/75 mt-1">
-              {renderMirroredLine(line2, vesperLine === 2, vesperCaretIndex, vesperActive)}
+          {/* Reflected live headline synced with the auto-rotating phrase above */}
+          <div className="font-display text-4xl sm:text-6xl md:text-[4.25rem] font-bold tracking-[-0.035em] leading-[1.08] text-white/80 max-w-5xl">
+            <div className="whitespace-nowrap">{line1}</div>
+            <div className="relative mt-1 flex min-h-[1.24em] items-center justify-center overflow-hidden text-indigo-200/80">
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.span
+                  key={line2}
+                  initial={{ opacity: 0, y: "36%" }}
+                  animate={{ opacity: 1, y: "0%" }}
+                  exit={{ opacity: 0, y: "-36%" }}
+                  transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                  className="inline-block"
+                >
+                  {line2}
+                </motion.span>
+              </AnimatePresence>
             </div>
           </div>
         </div>
@@ -106,19 +69,9 @@ export function HeroReflectionStage({
 
       {/* Centered 3D Dark-Glass Beveled Confluo Prism Sculpture */}
       <div className="relative z-10 flex h-full items-center justify-center">
-        <div
-          className={`relative transition-transform duration-500 ${
-            vesperActive ? "scale-[1.04]" : "scale-100"
-          }`}
-        >
+        <div className="relative">
           {/* Ambient violet underglow hugging the lower glass bevel */}
-          <div
-            className={`absolute -bottom-4 left-1/2 -translate-x-1/2 h-12 w-28 sm:w-40 rounded-full blur-2xl transition-all duration-300 ${
-              vesperActive
-                ? "bg-violet-500/60 opacity-100"
-                : "bg-violet-600/35 opacity-80"
-            }`}
-          />
+          <div className="absolute -bottom-4 left-1/2 -translate-x-1/2 h-12 w-28 sm:w-40 rounded-full blur-2xl bg-violet-600/35 opacity-80" />
 
           <svg
             viewBox="0 0 220 190"
