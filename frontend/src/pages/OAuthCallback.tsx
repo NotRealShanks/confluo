@@ -33,16 +33,16 @@ export default function OAuthCallback() {
   }, [signIn, navigate]);
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-[#09090b] p-4 font-mono text-xs text-[#a1a1aa]">
-      <div className="flex flex-col items-center gap-4 rounded-xl border border-[#27272a] bg-[#121214] p-8 shadow-2xl">
-        <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-[#27272a] bg-[#09090b] text-white">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-[#f4f3fb] p-4 font-mono text-xs text-[#686082]">
+      <div className="flex flex-col items-center gap-4 rounded-2xl border border-[#d5cfef] bg-white p-8 shadow-[0_24px_60px_-24px_rgba(25,16,52,0.16)]">
+        <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#d5cfef] bg-[#f4f3fb] text-[#7c3aed]">
           <Terminal size={18} />
         </div>
-        <div className="flex items-center gap-2 text-[#f4f4f5]">
-          <span className="h-2 w-2 rounded-full bg-white animate-ping" />
+        <div className="flex items-center gap-2 text-[#191034]">
+          <span className="h-2 w-2 rounded-full bg-[#7c3aed] animate-ping" />
           <span className="font-semibold">AUTHENTICATING OAUTH2 SESSION…</span>
         </div>
-        <p className="text-[11px] text-[#71717a]">Verifying authorization grant and establishing secure JWT session.</p>
+        <p className="text-[11px] text-[#686082]">Verifying authorization grant and establishing secure JWT session.</p>
       </div>
     </div>
   );

@@ -3,43 +3,45 @@ import { Terminal, ArrowLeft, FolderKanban } from "lucide-react";
 
 export default function NotFoundPage() {
   return (
-    <div className="relative flex min-h-screen flex-col items-center justify-center bg-[#09090b] px-4 py-12 text-[#f4f4f5] selection:bg-white selection:text-[#09090b]">
-      {/* Background Technical Grid Texture */}
-      <div className="absolute inset-0 bg-[linear-gradient(to_right,#303B3418_1px,transparent_1px),linear-gradient(to_bottom,#303B3418_1px,transparent_1px)] bg-[size:3rem_3rem] pointer-events-none [mask-image:radial-gradient(ellipse_60%_50%_at_50%_50%,#000_70%,transparent_100%)]" />
+    <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-[#f4f3fb] px-4 py-12 text-[#191034] selection:bg-[#7c3aed] selection:text-white">
+      <div
+        className="pointer-events-none absolute -top-20 left-1/2 -translate-x-1/2 h-[380px] w-[720px] rounded-full bg-[radial-gradient(ellipse,rgba(186,197,255,0.45),rgba(243,162,194,0.2)_55%,transparent_80%)] blur-3xl"
+        aria-hidden="true"
+      />
 
-      <div className="relative w-full max-w-md rounded-xl border border-[#27272a] bg-[#121214] p-8 text-center shadow-2xl">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-lg border border-[#27272a] bg-[#09090b] text-white mb-5">
+      <div className="relative w-full max-w-md rounded-3xl border border-[#d5cfef] bg-white p-8 sm:p-10 text-center shadow-[0_24px_60px_-24px_rgba(25,16,52,0.16)]">
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-[#d5cfef] bg-[#f4f3fb] text-[#7c3aed] mb-5">
           <Terminal size={22} />
         </div>
 
-        <div className="inline-flex items-center gap-1.5 rounded-full border border-[#FF6B6B]/40 bg-[#2A1515] px-2.5 py-0.5 font-mono text-[10px] text-[#FF6B6B] mb-3">
+        <div className="inline-flex items-center gap-1.5 rounded-full border border-[#fecaca] bg-[#fef2f2] px-3 py-0.5 font-mono text-[10px] font-medium text-[#dc2626] mb-3">
           <span>HTTP 404</span>
-          <span className="text-[#71717a]">/</span>
+          <span className="text-[#fca5a5]">/</span>
           <span>ROUTE_NOT_FOUND</span>
         </div>
 
-        <h1 className="font-display text-2xl font-bold tracking-tight text-[#f4f4f5]">
+        <h1 className="font-display text-3xl font-medium tracking-[-0.025em] text-[#191034]">
           Workspace Not Found
         </h1>
 
-        <p className="mt-2 text-xs text-[#a1a1aa] leading-relaxed font-mono">
+        <p className="mt-2.5 text-sm text-[#686082] leading-relaxed font-sans">
           The requested URL path does not resolve to an existing project, workspace, or resource.
         </p>
 
-        <div className="mt-6 flex flex-col gap-2.5 font-mono text-xs">
+        <div className="mt-7 flex flex-col gap-2.5 font-sans text-sm">
           <Link
             to="/dashboard"
-            className="flex items-center justify-center gap-2 rounded-md border border-white bg-white text-black py-2.5 font-semibold text-[#09090b] hover:bg-zinc-200 transition-all"
+            className="flex items-center justify-center gap-2 rounded-lg bg-[#7c3aed] py-2.5 font-semibold text-white hover:bg-[#6d28d9] transition-all"
           >
-            <FolderKanban size={14} />
+            <FolderKanban size={15} />
             <span>Return to Workspaces</span>
           </Link>
 
           <Link
             to="/"
-            className="flex items-center justify-center gap-2 rounded-md border border-[#27272a] bg-[#09090b] py-2.5 text-[#a1a1aa] hover:text-[#f4f4f5] hover:bg-[#18181b] transition-colors"
+            className="flex items-center justify-center gap-2 rounded-lg border border-[#d5cfef] bg-white py-2.5 font-medium text-[#191034] hover:bg-[#f4f3fb] transition-colors"
           >
-            <ArrowLeft size={13} />
+            <ArrowLeft size={14} />
             <span>Back to Homepage</span>
           </Link>
         </div>

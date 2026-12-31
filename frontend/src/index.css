@@ -1,48 +1,54 @@
 @import "tailwindcss";
 
 @theme {
-  --color-canvas-base: #09090b;
-  --color-surface-secondary: #121214;
-  --color-surface-elevated: #18181b;
-  --color-surface-overlay: #222226;
+  --color-canvas-base: #ffffff;
+  --color-surface-cream: #f4f6eb;
+  --color-surface-lavender: #f4f3fb;
+  --color-surface-secondary: #f9f8fd;
+  --color-surface-elevated: #ece9fd;
+  --color-surface-overlay: #e4dff5;
+  --color-surface-plum: #191034;
 
-  --color-border-subtle: #27272a;
-  --color-border-hover: #3f3f46;
-  --color-border-active: #ffffff;
+  --color-border-subtle: #e4dff5;
+  --color-border-hover: #c6bce8;
+  --color-border-active: #7c3aed;
 
-  --color-accent-indigo: #6366f1;
-  --color-accent-indigo-glow: rgba(99, 102, 241, 0.15);
+  --color-accent-indigo: #7c3aed;
+  --color-accent-indigo-glow: rgba(124, 58, 237, 0.14);
+  --color-accent-violet: #7c3aed;
+  --color-accent-violet-hover: #6d28d9;
   --color-accent-emerald: #10b981;
+  --color-accent-mint: #6ee7b7;
 
-  --color-accent-lime: #ffffff;
-  --color-accent-lime-muted: #1c1c20;
-  --color-accent-slate: #d4d4d8;
+  --color-accent-lime: #7c3aed;
+  --color-accent-lime-muted: #f4f3fb;
+  --color-accent-slate: #514969;
 
-  --color-text-primary: #f4f4f5;
-  --color-text-secondary: #a1a1aa;
-  --color-text-tertiary: #71717a;
+  --color-text-primary: #191034;
+  --color-text-secondary: #686082;
+  --color-text-tertiary: #847ba0;
 
-  --color-status-success: #ffffff;
-  --color-status-error: #FF6B6B;
-  --color-status-warning: #FFD166;
-  --color-status-info: #70C1B3;
+  --color-status-success: #10b981;
+  --color-status-error: #dc2626;
+  --color-status-warning: #d97706;
+  --color-status-info: #7c3aed;
 
-  --font-display: "Space Grotesk", sans-serif;
-  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Figtree", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
 :root {
   font-family: var(--font-sans);
-  color: #f4f4f5;
-  background: #09090b;
+  color: #191034;
+  background: #ffffff;
   font-synthesis: none;
 }
 
 /* Custom Native Confluo Scrollbar */
 html {
   scrollbar-width: thin;
-  scrollbar-color: #3f3f46 #09090b;
+  scrollbar-color: #d5cfef #f9f8fd;
 }
 
 ::-webkit-scrollbar {
@@ -51,17 +57,17 @@ html {
 }
 
 ::-webkit-scrollbar-track {
-  background: #09090b;
+  background: #f9f8fd;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #27272a;
+  background: #d5cfef;
   border-radius: 4px;
-  border: 1px solid #121214;
+  border: 1px solid #f9f8fd;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #ffffff;
+  background: #7c3aed;
 }
 
 * {
@@ -3426,7 +3432,7 @@ body.is-resizing-panel * {
 }
 
 .confluo-headline-shimmer {
-  background-image: linear-gradient(100deg, #ffffff 0%, #e4e4e7 32%, #c4b5fd 52%, #a5b4fc 72%, #ffffff 100%);
+  background-image: linear-gradient(100deg, #191034 0%, #5b21b6 30%, #7c3aed 54%, #a855f7 74%, #191034 100%);
   background-size: 220% 100%;
   animation: confluo-headline-shimmer 7s ease-in-out infinite;
 }

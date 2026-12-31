@@ -29,7 +29,7 @@ export default function TextField({
   return (
     <div>
       <div className="flex items-center justify-between gap-2">
-        <label htmlFor={id} className="block font-mono text-xs font-medium text-[#f4f4f5]">
+        <label htmlFor={id} className="block font-sans text-sm font-medium text-[#191034]">
           {label}
         </label>
         {labelAction}
@@ -45,10 +45,10 @@ export default function TextField({
         maxLength={maxLength}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? errorId : undefined}
-        className="mt-1.5 block w-full rounded-md border border-[#27272a] bg-[#09090b] px-3.5 py-2 font-mono text-xs text-[#f4f4f5] placeholder-[#71717a] transition-colors focus:border-white focus:outline-none focus:ring-1 focus:ring-white"
+        className="mt-1.5 block w-full rounded-lg border border-[#d5cfef] bg-white px-3.5 py-2.5 font-sans text-sm text-[#191034] placeholder-[#a39ac1] shadow-[0_1px_2px_rgba(25,16,52,0.03)] transition-all focus:border-[#7c3aed] focus:outline-none focus:ring-2 focus:ring-[#7c3aed]/20"
       />
       {error && (
-        <p id={errorId} className="mt-1.5 font-mono text-xs text-[#FF6B6B]">
+        <p id={errorId} className="mt-1.5 font-sans text-xs font-medium text-[#dc2626]">
           {error}
         </p>
       )}

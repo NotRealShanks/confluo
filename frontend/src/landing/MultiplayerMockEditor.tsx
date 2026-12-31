@@ -234,9 +234,9 @@ export function MultiplayerMockEditor() {
   };
 
   return (
-    <div className="relative mx-auto w-full max-w-4xl rounded-2xl border border-white/10 bg-[#0d0e12]/95 shadow-[0_24px_80px_rgba(0,0,0,0.85),0_0_50px_rgba(99,102,241,0.1),inset_0_1px_0_0_rgba(255,255,255,0.08)] backdrop-blur-xl overflow-hidden transition-all duration-300">
+    <div className="relative mx-auto w-full max-w-4xl rounded-2xl border border-[#2d2152] bg-[#191034] shadow-[0_28px_70px_-20px_rgba(25,16,52,0.42),0_0_0_1px_rgba(124,58,237,0.12)] overflow-hidden transition-all duration-300">
       {/* Top Window Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] bg-[#121318]/95 px-4 py-2.5 text-xs font-mono select-none">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] bg-[#221646] px-4 py-2.5 text-xs font-mono select-none">
         <div className="flex items-center gap-3">
           {/* macOS-style Dots */}
           <div className="flex items-center gap-1.5" aria-hidden="true">
@@ -578,14 +578,14 @@ export function MultiplayerMockEditor() {
                 <span className="text-zinc-400">&lt;/<span className="text-indigo-400">section</span>&gt;</span>
               </div>
             </div>
-            <div className="rounded-xl border border-white/10 bg-[#09090b] p-4 flex flex-col justify-between">
-              <div className="flex items-center gap-2 text-[10px] text-zinc-500 border-b border-white/[0.06] pb-2 mb-3">
-                <Globe size={11} className="text-indigo-400" />
+            <div className="rounded-xl border border-white/10 bg-[#120a26] p-4 flex flex-col justify-between">
+              <div className="flex items-center gap-2 text-[10px] text-[#a39ac1] border-b border-white/[0.08] pb-2 mb-3">
+                <Globe size={11} className="text-[#c4b5fd]" />
                 <span>sandbox://preview/index.html</span>
               </div>
-              <div className="rounded-lg border border-indigo-500/30 bg-indigo-500/10 p-3">
-                <div className="font-display text-sm font-semibold text-white">Live Preview</div>
-                <div className="text-xs text-zinc-300 mt-1 font-sans">Instant DOM sync</div>
+              <div className="rounded-lg border border-[#a855f7]/30 bg-[#7c3aed]/15 p-3">
+                <div className="font-display text-sm font-medium text-white">Live Preview</div>
+                <div className="text-xs text-[#e4dff5] mt-1 font-sans">Instant DOM sync</div>
               </div>
             </div>
           </div>
@@ -594,16 +594,16 @@ export function MultiplayerMockEditor() {
 
       {/* Interactive Simulated Terminal Drawer */}
       {terminalOpen && (
-        <div className="border-t border-white/[0.08] bg-[#07080b] px-4 sm:px-6 py-3 font-mono text-[11px] text-left">
-          <div className="flex items-center justify-between text-zinc-500 pb-2 mb-2 border-b border-white/[0.05]">
+        <div className="border-t border-white/[0.08] bg-[#120a26] px-4 sm:px-6 py-3 font-mono text-[11px] text-left">
+          <div className="flex items-center justify-between text-[#a39ac1] pb-2 mb-2 border-b border-white/[0.06]">
             <div className="flex items-center gap-2">
-              <Terminal size={12} className="text-emerald-400" />
-              <span className="text-zinc-300 font-medium">E2B Cloud Sandbox Terminal</span>
+              <Terminal size={12} className="text-[#6ee7b7]" />
+              <span className="text-[#f4f3fb] font-medium">E2B Cloud Sandbox Terminal</span>
             </div>
             <button
               type="button"
               onClick={handleRunSandbox}
-              className="inline-flex items-center gap-1 text-zinc-400 hover:text-white transition-colors"
+              className="inline-flex items-center gap-1 text-[#c4b5fd] hover:text-white transition-colors"
             >
               <RotateCcw size={10} />
               <span>Re-run</span>
@@ -615,12 +615,12 @@ export function MultiplayerMockEditor() {
                 key={idx}
                 className={
                   line.startsWith("$")
-                    ? "text-zinc-200 font-semibold"
+                    ? "text-white font-semibold"
                     : line.startsWith("✓")
-                    ? "text-emerald-400"
+                    ? "text-[#6ee7b7]"
                     : line.startsWith("Process")
-                    ? "text-indigo-300"
-                    : "text-zinc-400"
+                    ? "text-[#c4b5fd]"
+                    : "text-[#b8b0d1]"
                 }
               >
                 {line}
@@ -631,20 +631,20 @@ export function MultiplayerMockEditor() {
       )}
 
       {/* Subtle Bottom Status Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] bg-[#0b0c10] px-4 py-2 text-[10px] font-mono text-zinc-500">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.08] bg-[#130b29] px-4 py-2 text-[10px] font-mono text-[#a39ac1]">
         <div className="flex items-center gap-3">
           {vesperActiveInEditor ? (
-            <span className="flex items-center gap-1 text-violet-300 font-semibold">
+            <span className="flex items-center gap-1 text-[#c4b5fd] font-semibold">
               <Bot size={11} className="animate-pulse" />
               <span>Vesper reverting line 6…</span>
             </span>
           ) : (
-            <span className="flex items-center gap-1 text-emerald-400/90">
+            <span className="flex items-center gap-1 text-[#6ee7b7]">
               <Sparkles size={10} />
               <span>Yjs Synced</span>
             </span>
           )}
-          <span className="hidden sm:inline text-zinc-700">|</span>
+          <span className="hidden sm:inline text-white/20">|</span>
           <span className="hidden sm:inline">UTF-8 • Click line 6 to edit (Vesper auto-restores)</span>
         </div>
         <div>3 collaborators active</div>

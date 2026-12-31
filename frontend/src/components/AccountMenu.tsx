@@ -55,7 +55,7 @@ export default function AccountMenu({ compact = false }: { compact?: boolean }) 
         className={
           compact
             ? "ide-account-trigger"
-            : "flex items-center gap-2 rounded-md border border-[#27272a] bg-[#09090b] px-2.5 py-1 font-mono text-xs text-[#f4f4f5] hover:border-[#3f3f46] hover:bg-[#121214] focus-visible:outline-2 focus-visible:outline-[#ffffff]"
+            : "flex items-center gap-2 rounded-lg border border-[#d5cfef] bg-white px-2.5 py-1.5 font-sans text-xs font-medium text-[#191034] hover:border-[#7c3aed]/50 hover:bg-[#f4f3fb] focus-visible:outline-2 focus-visible:outline-[#7c3aed] transition-colors"
         }
       >
         <UserAvatar user={user} className="h-6 w-6" />
@@ -66,13 +66,13 @@ export default function AccountMenu({ compact = false }: { compact?: boolean }) 
         <div
           role="menu"
           aria-label="Account menu"
-          className="absolute right-0 z-50 mt-2 w-64 overflow-hidden rounded-xl border border-[#27272a] bg-[#121214] py-1 shadow-2xl font-mono text-xs text-[#f4f4f5]"
+          className="absolute right-0 z-50 mt-2 w-64 overflow-hidden rounded-2xl border border-[#d5cfef] bg-white py-1 shadow-[0_18px_40px_-14px_rgba(25,16,52,0.2)] font-sans text-sm text-[#191034]"
         >
-          <div className="flex items-center gap-3 px-3.5 py-3 border-b border-[#27272a]">
+          <div className="flex items-center gap-3 px-3.5 py-3 border-b border-[#ece9fd]">
             <UserAvatar user={user} className="h-8 w-8" />
             <div className="min-w-0">
-              <p className="truncate font-semibold text-[#f4f4f5]">{user.name}</p>
-              <p className="truncate text-[11px] text-[#a1a1aa]">{user.email}</p>
+              <p className="truncate font-semibold text-[#191034] text-xs">{user.name}</p>
+              <p className="truncate text-[11px] text-[#686082]">{user.email}</p>
             </div>
           </div>
 
@@ -82,9 +82,9 @@ export default function AccountMenu({ compact = false }: { compact?: boolean }) 
               type="button"
               role="menuitem"
               onClick={() => go("/profile")}
-              className="flex w-full items-center gap-2.5 px-3.5 py-2 text-left hover:bg-[#18181b] transition-colors"
+              className="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-xs font-medium hover:bg-[#f4f3fb] transition-colors"
             >
-              <UserRound size={14} className="text-[#d4d4d8]" />
+              <UserRound size={14} className="text-[#7c3aed]" />
               <span>Your profile</span>
             </button>
             <button
@@ -92,9 +92,9 @@ export default function AccountMenu({ compact = false }: { compact?: boolean }) 
               type="button"
               role="menuitem"
               onClick={() => go("/settings/profile")}
-              className="flex w-full items-center gap-2.5 px-3.5 py-2 text-left hover:bg-[#18181b] transition-colors"
+              className="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-xs font-medium hover:bg-[#f4f3fb] transition-colors"
             >
-              <Settings size={14} className="text-[#d4d4d8]" />
+              <Settings size={14} className="text-[#7c3aed]" />
               <span>Account settings</span>
             </button>
             <button
@@ -102,20 +102,20 @@ export default function AccountMenu({ compact = false }: { compact?: boolean }) 
               type="button"
               role="menuitem"
               onClick={() => go("/dashboard")}
-              className="flex w-full items-center gap-2.5 px-3.5 py-2 text-left hover:bg-[#18181b] transition-colors"
+              className="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-xs font-medium hover:bg-[#f4f3fb] transition-colors"
             >
-              <FolderKanban size={14} className="text-white" />
+              <FolderKanban size={14} className="text-[#191034]" />
               <span>Projects Dashboard</span>
             </button>
           </div>
 
-          <div className="border-t border-[#27272a] py-1">
+          <div className="border-t border-[#ece9fd] py-1">
             <button
               data-account-item
               type="button"
               role="menuitem"
               onClick={leave}
-              className="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-[#FF6B6B] hover:bg-[#2A1515] transition-colors"
+              className="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-xs font-medium text-[#dc2626] hover:bg-[#fef2f2] transition-colors"
             >
               <LogOut size={14} />
               <span>Sign out</span>

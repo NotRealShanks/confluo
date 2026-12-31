@@ -12,58 +12,58 @@ export function LandingHeader() {
   const closeMobileMenu = () => setMobileMenuOpen(false);
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-white/[0.06] bg-[#08080a]/85 backdrop-blur-md transition-colors">
+    <header className="sticky top-0 z-50 w-full border-b border-[#e4dff5] bg-white/90 backdrop-blur-md transition-colors">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
         {/* Brand */}
         <div className="flex items-center gap-6">
           <Link to="/" onClick={closeMobileMenu} className="flex items-center gap-2.5 group">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-white font-mono text-xs font-bold transition-all group-hover:border-indigo-400/50 group-hover:bg-indigo-500/10">
-              <Terminal size={15} className="text-zinc-200 group-hover:text-indigo-400 transition-colors" />
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl border border-[#d5cfef] bg-[#f4f3fb] text-[#7c3aed] font-mono text-xs font-bold transition-all group-hover:border-[#7c3aed]/50 group-hover:bg-[#ece9fd]">
+              <Terminal size={15} className="text-[#7c3aed] transition-transform group-hover:scale-105" />
             </span>
-            <span className="font-display text-lg font-bold tracking-tight text-white flex items-center">
+            <span className="font-display text-xl font-medium tracking-[-0.02em] text-[#191034] flex items-center">
               Confluo
-              <span className="inline-block h-1.5 w-1.5 rounded-full bg-indigo-400 ml-1.5 animate-pulse" />
+              <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#7c3aed] ml-1.5" />
             </span>
           </Link>
         </div>
 
         {/* Desktop Navigation Links */}
-        <nav className="hidden md:flex items-center gap-8 text-xs font-medium text-zinc-400">
-          <a href="#features" className="transition-colors hover:text-white">
+        <nav className="hidden md:flex items-center gap-8 text-[14px] font-medium text-[#514969]">
+          <a href="#features" className="transition-colors hover:text-[#7c3aed]">
             Features
           </a>
-          <a href="#how-it-works" className="transition-colors hover:text-white">
+          <a href="#how-it-works" className="transition-colors hover:text-[#7c3aed]">
             How it works
           </a>
-          <a href="#sandbox" className="transition-colors hover:text-white">
+          <a href="#sandbox" className="transition-colors hover:text-[#7c3aed]">
             Cloud Sandbox
           </a>
         </nav>
 
         {/* Actions (Desktop) */}
-        <div className="hidden sm:flex items-center gap-3">
+        <div className="hidden sm:flex items-center gap-2.5">
           {isAuthenticated ? (
             <Link
               to="/dashboard"
-              className="inline-flex items-center gap-2 rounded-full border border-white bg-white text-zinc-950 px-4 py-2 font-sans text-xs font-semibold transition-all hover:bg-zinc-200 hover:shadow-[0_0_20px_rgba(255,255,255,0.2)]"
+              className="inline-flex items-center gap-2 rounded-lg bg-[#7c3aed] text-white px-4 py-2 font-sans text-sm font-medium transition-all hover:bg-[#6d28d9] shadow-[0_1px_2px_rgba(25,16,52,0.12),0_4px_12px_rgba(124,58,237,0.2)]"
             >
               <span>{user?.name ? `Dashboard (${user.name})` : "Open Dashboard"}</span>
-              <ArrowRight size={13} />
+              <ArrowRight size={14} />
             </Link>
           ) : (
             <>
               <Link
                 to="/login"
-                className="rounded-full px-4 py-2 font-sans text-xs font-medium text-zinc-300 transition-colors hover:text-white hover:bg-white/5"
+                className="rounded-lg px-4 py-2 font-sans text-sm font-medium text-[#191034] transition-colors hover:bg-[#f4f3fb] hover:text-[#7c3aed]"
               >
                 Sign In
               </Link>
               <Link
                 to="/signup"
-                className="inline-flex items-center gap-1.5 rounded-full border border-white bg-white text-zinc-950 px-4 py-2 font-sans text-xs font-semibold transition-all hover:bg-zinc-200 hover:shadow-[0_0_20px_rgba(255,255,255,0.2)]"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#7c3aed] text-white px-4 py-2 font-sans text-sm font-medium transition-all hover:bg-[#6d28d9] shadow-[0_1px_2px_rgba(25,16,52,0.12),0_4px_12px_rgba(124,58,237,0.22)]"
               >
                 <span>Start coding</span>
-                <ArrowRight size={13} />
+                <ArrowRight size={14} />
               </Link>
             </>
           )}
@@ -75,7 +75,7 @@ export function LandingHeader() {
             type="button"
             onClick={toggleMobileMenu}
             aria-label="Toggle navigation menu"
-            className="rounded-lg border border-white/10 bg-white/5 p-2 text-zinc-400 hover:text-white focus:outline-none focus:ring-2 focus:ring-indigo-400"
+            className="rounded-lg border border-[#d5cfef] bg-[#f4f3fb] p-2 text-[#514969] hover:text-[#191034] hover:border-[#7c3aed]/50 focus:outline-none focus:ring-2 focus:ring-[#7c3aed]"
           >
             {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
           </button>
@@ -84,24 +84,24 @@ export function LandingHeader() {
 
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-b border-white/10 bg-[#0d0e12] px-5 py-6 space-y-4">
-          <nav className="flex flex-col space-y-3 text-sm font-medium text-zinc-300">
-            <a href="#features" onClick={closeMobileMenu} className="hover:text-white">
+        <div className="md:hidden border-b border-[#e4dff5] bg-white px-5 py-6 space-y-4 shadow-lg">
+          <nav className="flex flex-col space-y-3 text-sm font-medium text-[#514969]">
+            <a href="#features" onClick={closeMobileMenu} className="hover:text-[#7c3aed]">
               Features
             </a>
-            <a href="#how-it-works" onClick={closeMobileMenu} className="hover:text-white">
+            <a href="#how-it-works" onClick={closeMobileMenu} className="hover:text-[#7c3aed]">
               How it works
             </a>
-            <a href="#sandbox" onClick={closeMobileMenu} className="hover:text-white">
+            <a href="#sandbox" onClick={closeMobileMenu} className="hover:text-[#7c3aed]">
               Cloud Sandbox
             </a>
           </nav>
-          <div className="pt-4 border-t border-white/10 flex flex-col gap-2.5">
+          <div className="pt-4 border-t border-[#e4dff5] flex flex-col gap-2.5">
             {isAuthenticated ? (
               <Link
                 to="/dashboard"
                 onClick={closeMobileMenu}
-                className="w-full text-center rounded-lg bg-white text-black py-2.5 text-xs font-semibold"
+                className="w-full text-center rounded-lg bg-[#7c3aed] text-white py-2.5 text-sm font-medium hover:bg-[#6d28d9]"
               >
                 Open Dashboard
               </Link>
@@ -110,14 +110,14 @@ export function LandingHeader() {
                 <Link
                   to="/login"
                   onClick={closeMobileMenu}
-                  className="w-full text-center rounded-lg border border-white/10 bg-white/5 py-2.5 text-xs font-medium text-white"
+                  className="w-full text-center rounded-lg border border-[#d5cfef] bg-[#f4f3fb] py-2.5 text-sm font-medium text-[#191034]"
                 >
                   Sign In
                 </Link>
                 <Link
                   to="/signup"
                   onClick={closeMobileMenu}
-                  className="w-full text-center rounded-lg bg-white text-black py-2.5 text-xs font-semibold"
+                  className="w-full text-center rounded-lg bg-[#7c3aed] text-white py-2.5 text-sm font-medium hover:bg-[#6d28d9]"
                 >
                   Start coding together
                 </Link>

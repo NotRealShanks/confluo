@@ -7,8 +7,8 @@ export default function RequireAuth() {
 
   if (status === "loading") {
     return (
-      <div className="min-h-screen bg-[#09090b] flex items-center justify-center font-mono text-xs text-[#a1a1aa]">
-        <span className="inline-block w-2 h-2 rounded-full bg-white animate-ping mr-2.5" />
+      <div className="min-h-screen bg-[#f4f3fb] flex items-center justify-center font-mono text-xs text-[#686082]">
+        <span className="inline-block w-2 h-2 rounded-full bg-[#7c3aed] animate-ping mr-2.5" />
         AUTHENTICATING…
       </div>
     );

@@ -193,26 +193,26 @@ export default function CreateProjectPage() {
   return (
     <AppShell wide>
       {/* Top Breadcrumb & Navigation */}
-      <div className="flex items-center justify-between pb-4 border-b border-[#27272a]">
+      <div className="flex items-center justify-between pb-4 border-b border-[#e4dff5]">
         <Link
           to="/dashboard"
-          className="inline-flex items-center gap-2 font-mono text-xs text-zinc-400 hover:text-white transition-colors"
+          className="inline-flex items-center gap-2 text-xs font-medium text-[#686082] hover:text-[#191034] transition-colors"
         >
           <ArrowLeft size={14} />
           <span>Back to Dashboard</span>
         </Link>
-        <div className="flex items-center gap-2 font-mono text-xs text-zinc-500">
-          <Sparkles size={13} className="text-zinc-400" />
+        <div className="flex items-center gap-2 font-mono text-xs text-[#847ba0]">
+          <Sparkles size={13} className="text-[#7c3aed]" />
           <span>Project Initializer Studio</span>
         </div>
       </div>
 
       {/* Page Title */}
       <div className="mt-6 mb-8">
-        <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#f4f4f5]">
+        <h1 className="font-display text-3xl sm:text-4xl font-medium tracking-[-0.025em] text-[#191034]">
           Create New Project Workspace
         </h1>
-        <p className="mt-1.5 text-xs text-zinc-400 font-mono">
+        <p className="mt-1.5 text-sm text-[#686082]">
           Configure project metadata, build tool settings, and select starter dependencies.
         </p>
       </div>
@@ -220,9 +220,9 @@ export default function CreateProjectPage() {
       {error && (
         <div
           role="alert"
-          className="mb-6 rounded-xl border border-red-500/40 bg-red-950/30 p-4 font-mono text-xs text-red-300 flex items-center gap-3"
+          className="mb-6 rounded-xl border border-[#fecaca] bg-[#fef2f2] p-4 text-xs text-[#dc2626] flex items-center gap-3"
         >
-          <AlertTriangle size={16} className="text-red-400 shrink-0" />
+          <AlertTriangle size={16} className="text-[#dc2626] shrink-0" />
           <span>{error}</span>
         </div>
       )}
@@ -231,28 +231,28 @@ export default function CreateProjectPage() {
       <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Left Column: Template Catalog (4 cols) */}
         <div className="lg:col-span-4 space-y-4">
-          <div className="rounded-xl border border-[#27272a] bg-[#121214] p-4">
-            <div className="flex items-center justify-between pb-3 border-b border-[#27272a]">
-              <span className="font-mono text-xs font-semibold text-zinc-200 flex items-center gap-1.5">
-                <Layers size={14} />
+          <div className="rounded-2xl border border-[#d5cfef] bg-white p-4 shadow-[0_8px_28px_rgba(25,16,52,0.04)]">
+            <div className="flex items-center justify-between pb-3 border-b border-[#e4dff5]">
+              <span className="font-mono text-xs font-semibold text-[#191034] flex items-center gap-1.5">
+                <Layers size={14} className="text-[#7c3aed]" />
                 <span>1. Choose Template</span>
               </span>
-              <span className="font-mono text-[11px] text-zinc-500">
+              <span className="font-mono text-[11px] text-[#847ba0]">
                 {TEMPLATES.length} available
               </span>
             </div>
 
             {/* Category Filter Pills */}
-            <div className="mt-3 flex flex-wrap gap-1">
+            <div className="mt-3 flex flex-wrap gap-1.5">
               {CATEGORIES.map((cat) => (
                 <button
                   key={cat.id}
                   type="button"
                   onClick={() => setSelectedCategory(cat.id)}
-                  className={`px-2.5 py-1 rounded-md font-mono text-[11px] transition-all ${
+                  className={`px-2.5 py-1 rounded-full font-mono text-[11px] transition-all cursor-pointer ${
                     selectedCategory === cat.id
-                      ? "bg-white text-black font-semibold shadow-sm"
-                      : "bg-zinc-900 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800"
+                      ? "bg-[#191034] text-white font-semibold shadow-sm"
+                      : "bg-[#f4f3fb] text-[#514969] hover:text-[#191034] hover:bg-[#ece9fd]"
                   }`}
                 >
                   {cat.label}
@@ -262,13 +262,13 @@ export default function CreateProjectPage() {
 
             {/* Template Search Bar */}
             <div className="mt-3 relative">
-              <Search size={13} className="absolute left-2.5 top-2.5 text-zinc-500" />
+              <Search size={13} className="absolute left-2.5 top-2.5 text-[#847ba0]" />
               <input
                 type="text"
                 placeholder="Search frameworks..."
                 value={templateSearch}
                 onChange={(e) => setTemplateSearch(e.target.value)}
-                className="w-full rounded-lg border border-zinc-800 bg-zinc-900/90 pl-8 pr-3 py-1.5 font-mono text-xs text-white placeholder-zinc-500 focus:border-zinc-600 focus:outline-none"
+                className="w-full rounded-xl border border-[#d5cfef] bg-[#f9f8fd] pl-8 pr-3 py-1.5 font-mono text-xs text-[#191034] placeholder-[#847ba0] focus:border-[#7c3aed] focus:bg-white focus:ring-2 focus:ring-[#7c3aed]/15 focus:outline-none transition-colors"
               />
             </div>
 
@@ -281,40 +281,40 @@ export default function CreateProjectPage() {
                     key={t.id}
                     type="button"
                     onClick={() => handleSelectTemplate(t.id)}
-                    className={`w-full text-left rounded-xl p-3 border transition-all flex items-start gap-3 ${
+                    className={`w-full text-left rounded-xl p-3 border transition-all flex items-start gap-3 cursor-pointer ${
                       isSelected
-                        ? "border-white bg-[#1a1a1e] shadow-[0_0_20px_rgba(255,255,255,0.06)]"
-                        : "border-[#27272a]/80 bg-[#141416] hover:border-zinc-600 hover:bg-[#18181b]"
+                        ? "border-[#7c3aed] bg-[#f4f3fb] ring-1 ring-[#7c3aed]/20"
+                        : "border-[#e4dff5] bg-white hover:border-[#b9ace4] hover:bg-[#f9f8fd]"
                     }`}
                   >
                     <div
                       className={`flex h-8 w-8 items-center justify-center rounded-lg border shrink-0 mt-0.5 ${
                         isSelected
-                          ? "border-white bg-white text-black"
-                          : "border-zinc-700 bg-zinc-800 text-zinc-300"
+                          ? "border-[#7c3aed] bg-[#7c3aed] text-white"
+                          : "border-[#e4dff5] bg-[#f4f3fb] text-[#514969]"
                       }`}
                     >
                       <TemplateIcon icon={t.icon} className="h-4 w-4" />
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between">
-                        <span className="font-mono text-xs font-semibold text-zinc-200 truncate">
+                        <span className="font-mono text-xs font-semibold text-[#191034] truncate">
                           {t.name}
                         </span>
                         {isSelected && (
-                          <span className="flex h-4 w-4 items-center justify-center rounded-full bg-white text-black">
+                          <span className="flex h-4 w-4 items-center justify-center rounded-full bg-[#7c3aed] text-white">
                             <Check size={11} strokeWidth={3} />
                           </span>
                         )}
                       </div>
-                      <p className="mt-1 text-[11px] text-zinc-400 line-clamp-2 leading-relaxed">
+                      <p className="mt-1 text-[11px] text-[#686082] line-clamp-2 leading-relaxed">
                         {t.description}
                       </p>
                       <div className="mt-2 flex flex-wrap gap-1">
                         {t.tags.slice(0, 3).map((tag) => (
                           <span
                             key={tag}
-                            className="rounded bg-zinc-800/80 px-1.5 py-0.2 font-mono text-[9px] text-zinc-400"
+                            className="rounded-md bg-[#ece9fd] px-1.5 py-0.5 font-mono text-[9px] text-[#5b21b6]"
                           >
                             {tag}
                           </span>
@@ -331,22 +331,22 @@ export default function CreateProjectPage() {
         {/* Right Column: Configuration & Dependencies Wizard (8 cols) */}
         <div className="lg:col-span-8 space-y-6">
           {/* Active Template Header Banner */}
-          <div className="rounded-xl border border-[#27272a] bg-[#121214] p-5">
-            <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#27272a]">
+          <div className="rounded-2xl border border-[#d5cfef] bg-white p-5 sm:p-6 shadow-[0_8px_28px_rgba(25,16,52,0.04)]">
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#e4dff5]">
               <div className="flex flex-wrap items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-zinc-700 bg-zinc-800 text-white shadow-inner">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#d5cfef] bg-[#f4f3fb] text-[#7c3aed]">
                   <TemplateIcon icon={template.icon} className="h-5 w-5" />
                 </div>
                 <div>
-                  <h2 className="font-display text-base font-semibold text-[#f4f4f5]">
+                  <h2 className="font-display text-lg font-medium text-[#191034]">
                     {template.name}
                   </h2>
-                  <p className="text-xs text-zinc-400 font-mono mt-0.5">
+                  <p className="text-xs text-[#686082] mt-0.5">
                     {template.description}
                   </p>
                 </div>
               </div>
-              <span className="rounded-md border border-zinc-700 bg-zinc-800/90 px-2.5 py-1 font-mono text-[11px] text-zinc-300 uppercase">
+              <span className="rounded-full border border-[#e4e7d4] bg-[#f4f6eb] px-3 py-1 font-mono text-[11px] font-medium text-[#191034] uppercase">
                 {template.category}
               </span>
             </div>
@@ -354,7 +354,7 @@ export default function CreateProjectPage() {
             {/* General Project Settings */}
             <div className="mt-5 space-y-4">
               <div>
-                <label className="block font-mono text-xs font-semibold text-zinc-300 mb-1.5">
+                <label className="block font-mono text-xs font-semibold text-[#191034] mb-1.5">
                   Project Workspace Title *
                 </label>
                 <input
@@ -363,15 +363,15 @@ export default function CreateProjectPage() {
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="e.g. my-awesome-app"
-                  className="w-full rounded-lg border border-zinc-700 bg-zinc-900 px-3.5 py-2 font-mono text-xs text-white placeholder-zinc-500 focus:border-white focus:outline-none"
+                  className="w-full rounded-xl border border-[#d5cfef] bg-white px-3.5 py-2.5 font-mono text-xs text-[#191034] placeholder-[#847ba0] focus:border-[#7c3aed] focus:ring-2 focus:ring-[#7c3aed]/20 focus:outline-none transition-colors"
                 />
               </div>
 
               {/* Node / Express specific fields */}
               {template.id === "node-express" && (
-                <div className="pt-4 border-t border-[#27272a] grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="pt-4 border-t border-[#e4dff5] grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block font-mono text-[11px] text-zinc-400 mb-1.5">
+                    <label className="block font-mono text-[11px] text-[#514969] mb-1.5">
                       Module System
                     </label>
                     <div className="flex gap-1.5">
@@ -383,10 +383,10 @@ export default function CreateProjectPage() {
                           key={m.id}
                           type="button"
                           onClick={() => setModuleType(m.id)}
-                          className={`flex-1 py-1.5 rounded font-mono text-xs border transition-all ${
+                          className={`flex-1 py-1.5 rounded-lg font-mono text-xs border transition-all cursor-pointer ${
                             moduleType === m.id
-                              ? "border-white bg-white text-black font-semibold"
-                              : "border-zinc-700 bg-zinc-900 text-zinc-400 hover:text-white"
+                              ? "border-[#191034] bg-[#191034] text-white font-semibold"
+                              : "border-[#d5cfef] bg-white text-[#514969] hover:text-[#191034] hover:bg-[#f4f3fb]"
                           }`}
                         >
                           {m.label}
@@ -395,14 +395,14 @@ export default function CreateProjectPage() {
                     </div>
                   </div>
                   <div>
-                    <label className="block font-mono text-[11px] text-zinc-400 mb-1.5">
+                    <label className="block font-mono text-[11px] text-[#514969] mb-1.5">
                       Server Port
                     </label>
                     <input
                       type="text"
                       value={port}
                       onChange={(e) => setPort(e.target.value)}
-                      className="w-full rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-1.5 font-mono text-xs text-white focus:border-white focus:outline-none"
+                      className="w-full rounded-xl border border-[#d5cfef] bg-white px-3 py-1.5 font-mono text-xs text-[#191034] focus:border-[#7c3aed] focus:ring-2 focus:ring-[#7c3aed]/20 focus:outline-none"
                     />
                   </div>
                 </div>
@@ -412,40 +412,40 @@ export default function CreateProjectPage() {
 
           {/* Dependencies Selection Panel */}
           {template.availableDependencies && template.availableDependencies.length > 0 && (
-            <div className="rounded-xl border border-[#27272a] bg-[#121214] p-5">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#27272a]">
+            <div className="rounded-2xl border border-[#d5cfef] bg-white p-5 sm:p-6 shadow-[0_8px_28px_rgba(25,16,52,0.04)]">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#e4dff5]">
                 <div>
-                  <h3 className="font-mono text-xs font-semibold text-zinc-200">
+                  <h3 className="font-mono text-xs font-semibold text-[#191034]">
                     Dependencies & Libraries
                   </h3>
-                  <p className="text-[11px] text-zinc-400 font-mono mt-0.5">
+                  <p className="text-[11px] text-[#686082] mt-0.5">
                     Select libraries to inject directly into your project manifest.
                   </p>
                 </div>
                 {/* Search in dependencies */}
                 <div className="relative sm:w-64">
-                  <Search size={12} className="absolute left-2.5 top-2.5 text-zinc-500" />
+                  <Search size={12} className="absolute left-2.5 top-2.5 text-[#847ba0]" />
                   <input
                     type="text"
                     placeholder="Filter dependencies..."
                     value={depSearch}
                     onChange={(e) => setDepSearch(e.target.value)}
-                    className="w-full rounded-lg border border-zinc-800 bg-zinc-900 pl-8 pr-3 py-1 font-mono text-xs text-white placeholder-zinc-500 focus:border-zinc-600 focus:outline-none"
+                    className="w-full rounded-xl border border-[#d5cfef] bg-[#f9f8fd] pl-8 pr-3 py-1.5 font-mono text-xs text-[#191034] placeholder-[#847ba0] focus:border-[#7c3aed] focus:bg-white focus:ring-2 focus:ring-[#7c3aed]/15 focus:outline-none"
                   />
                 </div>
               </div>
 
               {/* Selected Chips Bar */}
               {selectedDeps.length > 0 && (
-                <div className="mt-4 pb-3 border-b border-zinc-800/80">
+                <div className="mt-4 pb-3 border-b border-[#e4dff5]">
                   <div className="flex items-center justify-between mb-2">
-                    <span className="font-mono text-[10px] text-zinc-400 uppercase tracking-wider">
+                    <span className="font-mono text-[10px] text-[#686082] uppercase tracking-wider">
                       Selected ({selectedDeps.length})
                     </span>
                     <button
                       type="button"
                       onClick={() => setSelectedDeps([])}
-                      className="text-[10px] font-mono text-zinc-500 hover:text-zinc-300"
+                      className="text-[10px] font-mono text-[#7c3aed] hover:text-[#6d28d9] cursor-pointer"
                     >
                       Clear all
                     </button>
@@ -458,13 +458,13 @@ export default function CreateProjectPage() {
                       return (
                         <span
                           key={depId}
-                          className="inline-flex items-center gap-1.5 rounded-md border border-zinc-700 bg-zinc-800/90 pl-2.5 pr-1.5 py-1 font-mono text-xs text-zinc-200"
+                          className="inline-flex items-center gap-1.5 rounded-full border border-[#d5cfef] bg-[#f4f3fb] pl-2.5 pr-1.5 py-1 font-mono text-xs text-[#191034]"
                         >
                           <span>{depObj?.name || depId}</span>
                           <button
                             type="button"
                             onClick={() => toggleDependency(depId)}
-                            className="rounded p-0.5 hover:bg-zinc-700 text-zinc-400 hover:text-white"
+                            className="rounded-full p-0.5 hover:bg-[#e4dff5] text-[#686082] hover:text-[#191034] cursor-pointer"
                           >
                             <X size={12} />
                           </button>
@@ -479,7 +479,7 @@ export default function CreateProjectPage() {
               <div className="mt-4 space-y-4 max-h-[420px] overflow-y-auto pr-1">
                 {Object.entries(depGroups).map(([category, deps]) => (
                   <div key={category}>
-                    <span className="block font-mono text-[10px] text-zinc-500 uppercase tracking-wider mb-2">
+                    <span className="block font-mono text-[10px] text-[#847ba0] uppercase tracking-wider mb-2">
                       {category}
                     </span>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -489,26 +489,26 @@ export default function CreateProjectPage() {
                           <div
                             key={dep.id}
                             onClick={() => toggleDependency(dep.id)}
-                            className={`rounded-lg border p-3 cursor-pointer transition-all flex items-start gap-2.5 select-none ${
+                            className={`rounded-xl border p-3 cursor-pointer transition-all flex items-start gap-2.5 select-none ${
                               isChecked
-                                ? "border-white bg-[#1a1a1e]"
-                                : "border-zinc-800/80 bg-[#161619] hover:border-zinc-600 hover:bg-[#1a1a1d]"
+                                ? "border-[#7c3aed] bg-[#f4f3fb]"
+                                : "border-[#e4dff5] bg-white hover:border-[#b9ace4] hover:bg-[#f9f8fd]"
                             }`}
                           >
                             <div
                               className={`flex h-4 w-4 items-center justify-center rounded border shrink-0 mt-0.5 transition-colors ${
                                 isChecked
-                                  ? "border-white bg-white text-black"
-                                  : "border-zinc-700 bg-zinc-800"
+                                  ? "border-[#7c3aed] bg-[#7c3aed] text-white"
+                                  : "border-[#d5cfef] bg-white"
                               }`}
                             >
                               {isChecked && <Check size={11} strokeWidth={3} />}
                             </div>
                             <div className="min-w-0 flex-1">
-                              <span className="block font-mono text-xs font-semibold text-zinc-200 truncate">
+                              <span className="block font-mono text-xs font-semibold text-[#191034] truncate">
                                 {dep.name}
                               </span>
-                              <p className="mt-0.5 text-[11px] text-zinc-400 leading-relaxed line-clamp-2">
+                              <p className="mt-0.5 text-[11px] text-[#686082] leading-relaxed line-clamp-2">
                                 {dep.description}
                               </p>
                             </div>
@@ -523,9 +523,9 @@ export default function CreateProjectPage() {
           )}
 
           {/* Submission and Action Buttons */}
-          <div className="rounded-xl border border-[#27272a] bg-[#121214] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="flex items-center gap-2 font-mono text-xs text-zinc-400">
-              <FileCode2 size={15} className="text-zinc-500" />
+          <div className="rounded-2xl border border-[#e4e7d4] bg-[#f4f6eb] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-center gap-2 font-mono text-xs text-[#514969]">
+              <FileCode2 size={15} className="text-[#7c3aed]" />
               <span>
                 Generates {template.files.length} starter files with {selectedDeps.length} dependencies
               </span>
@@ -534,7 +534,7 @@ export default function CreateProjectPage() {
             <div className="flex flex-wrap items-center gap-3">
               <Link
                 to="/dashboard"
-                className="rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-2 font-mono text-xs font-medium text-white hover:bg-zinc-700 transition-colors"
+                className="rounded-xl border border-[#d5cfef] bg-white px-4 py-2 font-mono text-xs font-medium text-[#191034] hover:bg-[#f4f3fb] transition-colors"
               >
                 Cancel
               </Link>
@@ -542,11 +542,11 @@ export default function CreateProjectPage() {
               <button
                 type="submit"
                 disabled={submitting || !title.trim()}
-                className="inline-flex items-center justify-center gap-2 rounded-lg border border-white bg-white text-black px-6 py-2 font-mono text-xs font-semibold hover:bg-zinc-200 hover:shadow-[0_0_20px_rgba(255,255,255,0.25)] disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#7c3aed] bg-[#7c3aed] text-white px-6 py-2 font-mono text-xs font-semibold hover:bg-[#6d28d9] hover:shadow-[0_8px_24px_rgba(124,58,237,0.28)] disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer"
               >
                 {submitting ? (
                   <>
-                    <span className="h-3 w-3 rounded-full border-2 border-black border-t-transparent animate-spin" />
+                    <span className="h-3 w-3 rounded-full border-2 border-white border-t-transparent animate-spin" />
                     <span>Initializing Workspace…</span>
                   </>
                 ) : (

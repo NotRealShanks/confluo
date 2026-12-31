@@ -17,10 +17,10 @@ export function RuntimeMarqueeSection() {
   return (
     <section
       aria-label="Supported languages and infrastructure"
-      className="relative border-t border-white/[0.06] bg-[#070709]/80 py-10"
+      className="relative border-y border-[#e4e7d4] bg-[#f4f6eb] py-10"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <p className="text-center font-mono text-[11px] uppercase tracking-[0.2em] text-zinc-500">
+        <p className="text-center font-mono text-[11px] uppercase tracking-[0.18em] text-[#686082]">
           Powered by battle-tested runtimes &amp; real-time infrastructure
         </p>
 
@@ -34,7 +34,7 @@ export function RuntimeMarqueeSection() {
           {ECOSYSTEM_ITEMS.map((item) => (
             <span
               key={item}
-              className="font-mono text-xs sm:text-sm font-medium text-zinc-500 hover:text-zinc-200 transition-colors select-none"
+              className="font-mono text-xs sm:text-sm font-medium text-[#514969] hover:text-[#7c3aed] transition-colors select-none"
             >
               {item}
             </span>

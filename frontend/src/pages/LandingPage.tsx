@@ -9,7 +9,7 @@ import { CtaFooterSection } from "../landing/CtaFooterSection";
 
 export default function LandingPage() {
   return (
-    <div className="min-h-screen bg-[#08080a] text-zinc-100 selection:bg-indigo-500 selection:text-white overflow-x-clip font-sans antialiased">
+    <div className="min-h-screen bg-white text-[#191034] selection:bg-[#7c3aed] selection:text-white overflow-x-clip font-sans antialiased">
       {/* 0. Slim Document Scroll Progress Bar */}
       <ScrollProgressBar />
 

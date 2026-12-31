@@ -28,24 +28,24 @@ export default function ForgotPassword() {
     >
       {submitted ? (
         <div className="space-y-4">
-          <div className="rounded-md border border-white/40 bg-[#1c1c20] p-4 text-xs font-mono text-[#f4f4f5]">
-            <div className="flex items-center gap-2 text-white font-semibold mb-1">
+          <div className="rounded-xl border border-[#d1fae5] bg-[#ecfdf5] p-4 text-xs font-sans text-[#191034]">
+            <div className="flex items-center gap-2 text-[#059669] font-semibold mb-1">
               <CheckCircle2 size={15} />
               <span>Recovery Request Received</span>
             </div>
-            <p className="text-[#a1a1aa] leading-relaxed mt-1">
-              If an email-authenticated account exists for <span className="text-[#f4f4f5]">{email}</span>, recovery instructions will be processed.
+            <p className="text-[#514969] leading-relaxed mt-1">
+              If an email-authenticated account exists for <span className="font-semibold text-[#191034]">{email}</span>, recovery instructions will be processed.
             </p>
-            <p className="text-[#71717a] text-[11px] mt-2">
+            <p className="text-[#686082] text-[11px] mt-2">
               Note: Accounts created via Google or GitHub OAuth authenticate directly through their identity provider and do not require a separate password.
             </p>
           </div>
 
           <Link
             to="/login"
-            className="flex w-full items-center justify-center gap-2 rounded-md border border-[#27272a] bg-[#09090b] py-2.5 font-mono text-xs font-medium text-[#f4f4f5] hover:bg-[#18181b] transition-colors"
+            className="flex w-full items-center justify-center gap-2 rounded-lg border border-[#d5cfef] bg-white py-2.5 font-sans text-sm font-medium text-[#191034] hover:bg-[#f4f3fb] transition-colors"
           >
-            <ArrowLeft size={13} />
+            <ArrowLeft size={14} />
             <span>Return to Sign In</span>
           </Link>
         </div>
@@ -65,18 +65,18 @@ export default function ForgotPassword() {
           <button
             type="submit"
             disabled={pending}
-            className="mt-2 flex w-full items-center justify-center gap-2 rounded-md border border-white bg-white py-2.5 font-mono text-xs font-semibold text-[#09090b] transition-all hover:bg-zinc-200 hover:shadow-[0_0_15px_rgba(255,255,255,0.22)] disabled:opacity-60 disabled:cursor-not-allowed"
+            className="mt-2 flex w-full items-center justify-center gap-2 rounded-lg bg-[#7c3aed] py-2.5 font-sans text-sm font-semibold text-white shadow-[0_2px_4px_rgba(25,16,52,0.12),0_8px_20px_rgba(124,58,237,0.25)] transition-all hover:bg-[#6d28d9] disabled:opacity-60 disabled:cursor-not-allowed"
           >
             <span>{pending ? "Dispatching…" : "Send recovery link"}</span>
-            <ArrowRight size={13} />
+            <ArrowRight size={15} />
           </button>
 
           <div className="pt-2 text-center">
             <Link
               to="/login"
-              className="inline-flex items-center gap-1 font-mono text-xs text-[#a1a1aa] hover:text-[#f4f4f5] transition-colors"
+              className="inline-flex items-center gap-1.5 font-sans text-sm font-medium text-[#686082] hover:text-[#7c3aed] transition-colors"
             >
-              <ArrowLeft size={12} />
+              <ArrowLeft size={13} />
               <span>Back to Sign In</span>
             </Link>
           </div>

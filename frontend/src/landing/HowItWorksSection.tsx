@@ -30,25 +30,25 @@ const STEPS = [
 
 export function HowItWorksSection() {
   return (
-    <section id="how-it-works" className="relative py-20 sm:py-28 border-t border-white/[0.06]">
+    <section id="how-it-works" className="relative bg-white py-20 sm:py-28">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="text-center max-w-2xl mx-auto mb-16">
-          <span className="text-xs font-mono font-medium text-indigo-400 uppercase tracking-wider">
+          <span className="text-xs font-mono font-semibold text-[#7c3aed] uppercase tracking-[0.16em]">
             Workflow
           </span>
-          <h2 className="mt-3 font-display text-3xl sm:text-4xl font-bold tracking-tight text-white">
+          <h2 className="mt-3 font-display text-3xl sm:text-5xl font-medium tracking-[-0.025em] text-[#191034]">
             How it works
           </h2>
-          <p className="mt-4 text-base text-zinc-400 font-sans leading-relaxed">
+          <p className="mt-4 text-base text-[#686082] font-sans leading-relaxed">
             From initial draft to sandboxed execution in three effortless steps. No local environments or configuration files required.
           </p>
         </div>
 
-        {/* 3 Step Cards with Subtle Desktop Connector */}
+        {/* 3 Step Cards with Subtle Connector */}
         <div className="relative grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
           <div
-            className="hidden md:block absolute top-14 left-[16%] right-[16%] h-px bg-gradient-to-r from-transparent via-indigo-500/30 to-transparent pointer-events-none"
+            className="hidden md:block absolute top-14 left-[16%] right-[16%] h-px bg-gradient-to-r from-transparent via-[#d5cfef] to-transparent pointer-events-none"
             aria-hidden="true"
           />
 
@@ -61,29 +61,29 @@ export function HowItWorksSection() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-50px" }}
                 transition={{ duration: 0.5, delay: index * 0.12, ease: "easeOut" }}
-                className="group relative rounded-2xl border border-white/[0.08] bg-[#0d0e12]/90 p-7 sm:p-8 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] backdrop-blur-sm transition-all duration-300 hover:border-white/20 hover:bg-[#121319] hover:shadow-[0_12px_40px_rgba(0,0,0,0.6)]"
+                className="group relative rounded-2xl border border-[#d5cfef] bg-white p-7 sm:p-8 shadow-[0_2px_10px_rgba(25,16,52,0.03)] transition-all duration-300 hover:border-[#7c3aed]/50 hover:shadow-[0_18px_40px_-16px_rgba(25,16,52,0.14)]"
               >
                 {/* Step Top: Number & Badge */}
-                <div className="flex items-center justify-between pb-6 border-b border-white/[0.06]">
-                  <span className="font-mono text-sm font-semibold text-zinc-500 group-hover:text-indigo-400 transition-colors">
+                <div className="flex items-center justify-between pb-6 border-b border-[#ece9fd]">
+                  <span className="font-mono text-sm font-semibold text-[#847ba0] group-hover:text-[#7c3aed] transition-colors">
                     {item.step}
                   </span>
-                  <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 font-mono text-[10px] text-zinc-400">
+                  <span className="rounded-full border border-[#d5cfef] bg-[#f4f3fb] px-2.5 py-0.5 font-mono text-[10px] font-medium text-[#514969]">
                     {item.badge}
                   </span>
                 </div>
 
                 {/* Icon & Details */}
                 <div className="mt-6">
-                  <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-zinc-200 group-hover:border-indigo-400/40 group-hover:bg-indigo-500/10 group-hover:text-indigo-300 transition-all duration-300">
+                  <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#d5cfef] bg-[#f4f3fb] text-[#7c3aed] group-hover:bg-[#7c3aed] group-hover:border-[#7c3aed] group-hover:text-white transition-all duration-300">
                     <Icon size={20} />
                   </div>
 
-                  <h3 className="mt-5 font-display text-xl font-semibold text-white tracking-tight">
+                  <h3 className="mt-5 font-display text-2xl font-medium text-[#191034] tracking-[-0.02em]">
                     {item.title}
                   </h3>
 
-                  <p className="mt-3 text-sm text-zinc-400 leading-relaxed font-sans">
+                  <p className="mt-3 text-[15px] text-[#686082] leading-relaxed font-sans">
                     {item.description}
                   </p>
                 </div>

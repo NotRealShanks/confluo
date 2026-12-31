@@ -30,9 +30,13 @@ const STATS = [
 
 export function TechStripSection() {
   return (
-    <section id="sandbox" className="relative py-16 sm:py-20 border-t border-white/[0.06] bg-black/30">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8">
+    <section id="sandbox" className="relative py-20 sm:py-24 bg-[#191034] text-white overflow-hidden">
+      <div
+        className="pointer-events-none absolute -top-24 right-1/4 w-[520px] h-[280px] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(124,58,237,0.35),transparent_70%)] blur-3xl"
+        aria-hidden="true"
+      />
+      <div className="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
           {STATS.map((stat, i) => {
             const Icon = stat.icon;
             return (
@@ -44,14 +48,14 @@ export function TechStripSection() {
                 transition={{ duration: 0.45, delay: i * 0.08, ease: "easeOut" }}
                 className="flex flex-col"
               >
-                <div className="flex items-center gap-2 text-zinc-500 mb-2">
-                  <Icon size={14} className="text-indigo-400" />
-                  <span className="font-mono text-xs uppercase tracking-wider">{stat.label}</span>
+                <div className="flex items-center gap-2 text-[#c4b5fd] mb-2">
+                  <Icon size={14} className="text-[#6ee7b7]" />
+                  <span className="font-mono text-[11px] uppercase tracking-[0.14em]">{stat.label}</span>
                 </div>
-                <span className="font-display text-2xl sm:text-3xl font-bold text-white tracking-tight">
+                <span className="font-display text-3xl sm:text-4xl font-medium text-white tracking-[-0.02em]">
                   {stat.value}
                 </span>
-                <span className="mt-1 text-xs text-zinc-400 font-sans leading-relaxed">
+                <span className="mt-2 text-sm text-[#d5cfef]/85 font-sans leading-relaxed">
                   {stat.detail}
                 </span>
               </motion.div>

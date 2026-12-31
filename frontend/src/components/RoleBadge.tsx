@@ -7,9 +7,9 @@ const LABELS: Record<Role, string> = {
 };
 
 const STYLES: Record<Role, string> = {
-  OWNER: "border-[#27272a] bg-[#1c1c20] text-white",
-  EDITOR: "border-[#27272a] bg-[#18181b] text-[#d4d4d8]",
-  VIEWER: "border-[#27272a] bg-[#121214] text-[#a1a1aa]",
+  OWNER: "border-[#c4b5fd] bg-[#ece9fd] text-[#5b21b6]",
+  EDITOR: "border-[#a7f3d0] bg-[#ecfdf5] text-[#047857]",
+  VIEWER: "border-[#d5cfef] bg-[#f4f3fb] text-[#686082]",
 };
 
 export default function RoleBadge({ role }: { role: Role }) {

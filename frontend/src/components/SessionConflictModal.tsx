@@ -44,60 +44,60 @@ export default function SessionConflictModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-      <div className="w-full max-w-md rounded-xl border border-amber-500/30 bg-[#18181b] p-6 shadow-2xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#191034]/55 backdrop-blur-sm p-4">
+      <div className="w-full max-w-md rounded-2xl border border-[#d5cfef] bg-white p-6 shadow-2xl">
         <div className="flex items-start justify-between mb-4">
-          <div className="flex items-center gap-3 text-amber-400">
+          <div className="flex items-center gap-3 text-[#d97706]">
             <Monitor className="h-6 w-6 shrink-0" />
-            <h2 className="text-lg font-semibold text-white">Active Session Detected</h2>
+            <h2 className="font-display text-xl font-medium text-[#191034]">Active Session Detected</h2>
           </div>
           <button
             onClick={onCancel}
             disabled={loading}
-            className="rounded-lg p-1 text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors"
+            className="rounded-lg p-1.5 text-[#686082] hover:text-[#191034] hover:bg-[#f4f3fb] transition-colors"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <p className="font-mono text-xs text-zinc-300 leading-relaxed mb-4">
+        <p className="font-sans text-sm text-[#686082] leading-relaxed mb-4">
           You are already signed in on another device. Confluo allows one active session at a time to protect your work and collaboration state.
         </p>
 
         {activeSession && (
-          <div className="rounded-lg border border-zinc-800 bg-zinc-900/60 p-3 mb-4 space-y-1.5 font-mono text-xs">
-            <div className="flex justify-between text-zinc-400">
+          <div className="rounded-xl border border-[#d5cfef] bg-[#f4f3fb] p-3.5 mb-4 space-y-1.5 font-mono text-xs">
+            <div className="flex justify-between text-[#686082]">
               <span>Device:</span>
-              <span className="text-zinc-200 font-medium">{activeSession.deviceInfo ?? "Web Browser"}</span>
+              <span className="text-[#191034] font-medium">{activeSession.deviceInfo ?? "Web Browser"}</span>
             </div>
             {activeSession.ipAddress && (
-              <div className="flex justify-between text-zinc-400">
+              <div className="flex justify-between text-[#686082]">
                 <span>IP Address:</span>
-                <span className="text-zinc-200">{activeSession.ipAddress}</span>
+                <span className="text-[#191034]">{activeSession.ipAddress}</span>
               </div>
             )}
             {activeSession.lastUsedAt && (
-              <div className="flex justify-between text-zinc-400">
+              <div className="flex justify-between text-[#686082]">
                 <span>Last Active:</span>
-                <span className="text-zinc-200">{new Date(activeSession.lastUsedAt).toLocaleTimeString()}</span>
+                <span className="text-[#191034]">{new Date(activeSession.lastUsedAt).toLocaleTimeString()}</span>
               </div>
             )}
           </div>
         )}
 
         {error && (
-          <div className="mb-4 flex items-center gap-2 rounded-lg border border-red-500/30 bg-red-950/40 p-2.5 font-mono text-xs text-red-400">
+          <div className="mb-4 flex items-center gap-2 rounded-lg border border-[#fecaca] bg-[#fef2f2] p-2.5 font-sans text-xs font-medium text-[#dc2626]">
             <AlertCircle className="h-4 w-4 shrink-0" />
             <span>{error}</span>
           </div>
         )}
 
-        <div className="flex items-center justify-end gap-3 pt-2">
+        <div className="flex items-center justify-end gap-2.5 pt-2">
           <button
             type="button"
             onClick={onCancel}
             disabled={loading}
-            className="rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-2 font-mono text-xs text-zinc-300 hover:bg-zinc-700 transition-colors"
+            className="rounded-lg border border-[#d5cfef] bg-white px-4 py-2 font-sans text-sm font-medium text-[#191034] hover:bg-[#f4f3fb] transition-colors"
           >
             Cancel
           </button>
@@ -105,7 +105,7 @@ export default function SessionConflictModal({
             type="button"
             onClick={handleConfirm}
             disabled={loading}
-            className="flex items-center gap-2 rounded-lg bg-amber-500 px-4 py-2 font-mono text-xs font-semibold text-black hover:bg-amber-400 transition-colors disabled:opacity-50"
+            className="flex items-center gap-2 rounded-lg bg-[#7c3aed] px-4 py-2 font-sans text-sm font-semibold text-white hover:bg-[#6d28d9] transition-colors disabled:opacity-50"
           >
             <span>{loading ? "Switching session…" : "Continue here"}</span>
             <ArrowRight className="h-4 w-4" />

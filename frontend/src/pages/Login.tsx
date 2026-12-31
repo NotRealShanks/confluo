@@ -55,7 +55,7 @@ export default function Login() {
       subtitle="Access your collaborative workspaces and cloud sandboxes."
     >
       {alertMessage && (
-        <div role="alert" className="mb-5 flex items-start gap-2.5 rounded-md border border-[#FF6B6B]/40 bg-[#2A1515] p-3 font-mono text-xs text-[#FF6B6B]">
+        <div role="alert" className="mb-5 flex items-start gap-2.5 rounded-lg border border-[#fecaca] bg-[#fef2f2] p-3 font-sans text-xs font-medium text-[#dc2626]">
           <AlertCircle size={15} className="shrink-0 mt-0.5" />
           <span>{alertMessage}</span>
         </div>
@@ -76,7 +76,7 @@ export default function Login() {
           labelAction={
             <Link
               to="/forgot-password"
-              className="font-mono text-[11px] text-[#d4d4d8] hover:text-white transition-colors"
+              className="font-sans text-xs font-medium text-[#7c3aed] hover:text-[#6d28d9] transition-colors"
             >
               Forgot password?
             </Link>
@@ -92,18 +92,18 @@ export default function Login() {
         <button
           type="submit"
           disabled={pending}
-          className="mt-2 flex w-full items-center justify-center gap-2 rounded-md border border-white bg-white py-2.5 font-mono text-xs font-semibold text-[#09090b] transition-all hover:bg-zinc-200 hover:shadow-[0_0_15px_rgba(255,255,255,0.22)] disabled:opacity-60 disabled:cursor-not-allowed"
+          className="mt-2 flex w-full items-center justify-center gap-2 rounded-lg bg-[#7c3aed] py-2.5 font-sans text-sm font-semibold text-white shadow-[0_2px_4px_rgba(25,16,52,0.12),0_8px_20px_rgba(124,58,237,0.25)] transition-all hover:bg-[#6d28d9] disabled:opacity-60 disabled:cursor-not-allowed"
         >
           <span>{pending ? "Authenticating…" : "Sign in to workspace"}</span>
-          <ArrowRight size={13} />
+          <ArrowRight size={15} />
         </button>
       </form>
 
       <OAuthButtons />
 
-      <p className="mt-6 text-center font-mono text-xs text-[#a1a1aa]">
+      <p className="mt-6 text-center font-sans text-sm text-[#686082]">
         Don't have an account?{" "}
-        <Link to="/signup" className="text-white underline font-medium hover:text-[#a5e656]">
+        <Link to="/signup" className="text-[#7c3aed] font-semibold hover:underline">
           Create account
         </Link>
       </p>

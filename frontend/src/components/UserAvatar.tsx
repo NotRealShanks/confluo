@@ -11,5 +11,5 @@ export default function UserAvatar({ user, className = "h-8 w-8" }: { user: User
   if (user.avatarUrl && !failed) {
     return <img src={user.avatarUrl} alt="" referrerPolicy="no-referrer" onError={() => setFailed(true)} className={`${className} rounded-full object-cover`} />;
   }
-  return <span aria-hidden="true" className={`${className} inline-grid shrink-0 place-items-center rounded-full bg-blue-100 text-xs font-semibold text-blue-700`}>{initials(user.name)}</span>;
+  return <span aria-hidden="true" className={`${className} inline-grid shrink-0 place-items-center rounded-full bg-[#ece9fd] text-xs font-semibold text-[#5b21b6]`}>{initials(user.name)}</span>;
 }

@@ -38,56 +38,52 @@ export function HeroSection() {
   const activeLine2 = HERO_ROTATING_LINES[lineIndex];
 
   return (
-    <section className="relative overflow-hidden pt-12 pb-20 sm:pt-18 sm:pb-28">
-      {/* Architectural Grid & Ambient Spotlight Backdrop */}
+    <section className="relative overflow-hidden bg-white pt-14 pb-20 sm:pt-20 sm:pb-24">
+      {/* Fly.io-inspired soft lavender, cloud pink & warm cream atmospheric washes */}
       <div
-        className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(to_right,rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.03)_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:radial-gradient(ellipse_75%_55%_at_50%_15%,#000_55%,transparent_100%)]"
-        aria-hidden="true"
-      />
-      <div
-        className="absolute top-0 left-1/2 -translate-x-1/2 w-[820px] h-[460px] bg-[radial-gradient(circle_at_50%_20%,rgba(124,58,237,0.2),rgba(16,185,129,0.05)_45%,transparent_70%)] pointer-events-none blur-3xl -z-10"
+        className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[1080px] h-[520px] rounded-full bg-[radial-gradient(ellipse_at_35%_35%,rgba(186,197,255,0.42),rgba(243,162,194,0.22)_46%,rgba(244,246,235,0.35)_72%,transparent_88%)] blur-3xl -z-0"
         aria-hidden="true"
       />
 
-      <div className="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         {/* Header Pitch Block */}
         <div className="flex flex-col items-center text-center">
-          {/* Announcement Pill */}
+          {/* Announcement Link */}
           <motion.a
             href="#sandbox"
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4, ease: "easeOut" }}
-            className="group inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1 text-xs text-zinc-300 mb-8 backdrop-blur-md shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08)] transition-colors hover:border-violet-400/40 hover:bg-white/[0.07]"
+            className="group inline-flex items-center gap-2 rounded-full border border-[#d5cfef] bg-[#f4f3fb]/90 px-3.5 py-1 text-xs text-[#514969] mb-8 backdrop-blur-sm transition-colors hover:border-[#7c3aed]/50 hover:bg-[#ece9fd]"
           >
-            <Sparkles size={12} className="text-violet-400" />
-            <span className="font-medium text-white">Confluo 2.0</span>
-            <span className="text-zinc-600">•</span>
-            <span className="text-zinc-400 group-hover:text-zinc-200 transition-colors">
+            <Sparkles size={12} className="text-[#7c3aed]" />
+            <span className="font-semibold text-[#191034]">Confluo 2.0</span>
+            <span className="text-[#a39ac1]">•</span>
+            <span className="text-[#686082] group-hover:text-[#191034] transition-colors">
               Multiplayer CRDT + E2B Cloud Sandboxes
             </span>
-            <ArrowRight size={11} className="text-zinc-500 group-hover:translate-x-0.5 group-hover:text-violet-300 transition-all" />
+            <ArrowRight size={11} className="text-[#7c3aed] group-hover:translate-x-0.5 transition-all" />
           </motion.a>
 
-          {/* Clean Editorial Headline with Masked Kinetic Auto-Rotating Phrase */}
+          {/* Editorial Serif Headline (Fraunces, medium weight like Fly.io's Mackinac) */}
           <motion.h1
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.08, ease: "easeOut" }}
             onMouseEnter={() => setIsPaused(true)}
             onMouseLeave={() => setIsPaused(false)}
-            className="font-display text-4xl sm:text-6xl md:text-[4.25rem] font-bold tracking-[-0.035em] text-white max-w-5xl leading-[1.08] w-full flex flex-col items-center"
+            className="font-display text-4xl sm:text-6xl md:text-[4.5rem] font-medium tracking-[-0.025em] text-[#191034] max-w-5xl leading-[1.03] w-full flex flex-col items-center"
           >
             <span className="block">{HERO_LINE_1}</span>
 
-            <span className="relative mt-1 sm:mt-1.5 flex w-full min-h-[1.24em] items-center justify-center overflow-hidden">
+            <span className="relative mt-1 sm:mt-1.5 flex w-full min-h-[1.2em] items-center justify-center overflow-hidden">
               <AnimatePresence mode="wait" initial={false}>
                 <motion.span
                   key={activeLine2}
-                  initial={{ opacity: 0, y: "42%", filter: "blur(8px)" }}
+                  initial={{ opacity: 0, y: "42%", filter: "blur(6px)" }}
                   animate={{ opacity: 1, y: "0%", filter: "blur(0px)" }}
-                  exit={{ opacity: 0, y: "-42%", filter: "blur(8px)" }}
-                  transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                  exit={{ opacity: 0, y: "-42%", filter: "blur(6px)" }}
+                  transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
                   className="confluo-headline-shimmer inline-block pb-[0.08em] text-transparent bg-clip-text"
                 >
                   {activeLine2}
@@ -96,12 +92,12 @@ export function HeroSection() {
             </span>
           </motion.h1>
 
-          {/* Calm, Relaxed Subtext */}
+          {/* Calm, Airy Subtext */}
           <motion.p
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.16, ease: "easeOut" }}
-            className="mt-6 text-base sm:text-lg text-zinc-400 max-w-2xl leading-relaxed font-sans"
+            className="mt-6 text-base sm:text-[1.15rem] text-[#686082] max-w-2xl leading-relaxed font-sans"
           >
             A calm, real-time cloud IDE where engineering teams write, review inline, and execute code inside isolated micro-VMs—with zero merge conflicts.
           </motion.p>
@@ -111,11 +107,11 @@ export function HeroSection() {
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.24, ease: "easeOut" }}
-            className="mt-8 flex flex-wrap items-center justify-center gap-3.5"
+            className="mt-8 flex flex-wrap items-center justify-center gap-3"
           >
             <Link
               to="/signup"
-              className="inline-flex items-center gap-2 rounded-full bg-white text-zinc-950 px-6 py-3 font-sans text-sm font-semibold transition-all hover:bg-zinc-200 hover:shadow-[0_0_30px_rgba(255,255,255,0.25)] focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-2"
+              className="inline-flex items-center gap-2 rounded-lg bg-[#7c3aed] text-white px-6 py-3 font-sans text-sm font-semibold transition-all hover:bg-[#6d28d9] shadow-[0_2px_4px_rgba(25,16,52,0.12),0_10px_24px_rgba(124,58,237,0.28)] focus-visible:outline-2 focus-visible:outline-[#7c3aed] focus-visible:outline-offset-2"
             >
               <span>Start coding together</span>
               <ArrowRight size={15} />
@@ -123,10 +119,10 @@ export function HeroSection() {
 
             <a
               href="#how-it-works"
-              className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-6 py-3 font-sans text-sm font-medium text-zinc-200 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] transition-colors hover:border-white/20 hover:bg-white/[0.08] focus-visible:outline-2 focus-visible:outline-indigo-400 focus-visible:outline-offset-2"
+              className="inline-flex items-center gap-2 rounded-lg border border-[#d5cfef] bg-white px-6 py-3 font-sans text-sm font-medium text-[#191034] shadow-[0_1px_2px_rgba(25,16,52,0.04)] transition-colors hover:border-[#7c3aed]/50 hover:bg-[#f4f3fb] focus-visible:outline-2 focus-visible:outline-[#7c3aed] focus-visible:outline-offset-2"
             >
               <span>Explore how it works</span>
-              <ChevronDown size={14} className="text-zinc-400" />
+              <ChevronDown size={14} className="text-[#686082]" />
             </a>
           </motion.div>
         </div>
@@ -136,30 +132,30 @@ export function HeroSection() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.5, delay: 0.32 }}
-          className="mt-10 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[11px] font-mono text-zinc-500"
+          className="mt-10 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[11px] font-mono text-[#686082]"
         >
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-0.5 text-zinc-400">
-            <Bot size={12} className="text-violet-400" />
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#d5cfef] bg-[#f4f3fb] px-2.5 py-0.5 text-[#514969]">
+            <Bot size={12} className="text-[#7c3aed]" />
             <span>Click line 6 below to test Vesper sync guard</span>
           </span>
 
           <span className="inline-flex items-center gap-1.5">
-            <Zap size={12} className="text-indigo-400" />
+            <Zap size={12} className="text-[#7c3aed]" />
             <span>Zero local setup</span>
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <Terminal size={12} className="text-emerald-400" />
+            <Terminal size={12} className="text-[#10b981]" />
             <span>10+ cloud runtimes</span>
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <ShieldCheck size={12} className="text-zinc-400" />
+            <ShieldCheck size={12} className="text-[#686082]" />
             <span>IndexedDB crash recovery</span>
           </span>
         </motion.div>
 
-        {/* Live Interactive Multiplayer Workbench */}
+        {/* Live Interactive Multiplayer Workbench (Deep Plum Contrast Block) */}
         <motion.div
-          initial={{ opacity: 0, y: 32 }}
+          initial={{ opacity: 0, y: 28 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.65, delay: 0.35, ease: "easeOut" }}
           className="mt-8 sm:mt-10"

@@ -87,7 +87,7 @@ export function ProjectMembersBadge({ projectId }: { projectId: string }) {
       {visibleMembers.map((member) => (
         <span
           key={member.userId}
-          className={`inline-flex h-5 w-5 items-center justify-center rounded-full ${colorForId(member.userId)} text-[9px] font-bold text-white ring-2 ring-[#121214] select-none`}
+          className={`inline-flex h-5 w-5 items-center justify-center rounded-full ${colorForId(member.userId)} text-[9px] font-bold text-white ring-2 ring-white select-none`}
           title={`${member.name} (${member.role})`}
         >
           {getInitials(member.name || member.email || "U")}
@@ -95,7 +95,7 @@ export function ProjectMembersBadge({ projectId }: { projectId: string }) {
       ))}
       {remainingCount > 0 && (
         <span
-          className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-zinc-800 text-[9px] font-mono font-medium text-zinc-300 ring-2 ring-[#121214] select-none"
+          className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#ece9fd] text-[9px] font-mono font-medium text-[#514969] ring-2 ring-white select-none"
           title={`+${remainingCount} more member${remainingCount > 1 ? "s" : ""}`}
         >
           +{remainingCount}

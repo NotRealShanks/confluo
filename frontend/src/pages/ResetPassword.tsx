@@ -39,7 +39,7 @@ export default function ResetPassword() {
       subtitle="Enter and confirm your new account security credentials."
     >
       {error && (
-        <div role="alert" className="mb-5 flex items-start gap-2.5 rounded-md border border-[#FF6B6B]/40 bg-[#2A1515] p-3 font-mono text-xs text-[#FF6B6B]">
+        <div role="alert" className="mb-5 flex items-start gap-2.5 rounded-lg border border-[#fecaca] bg-[#fef2f2] p-3 font-sans text-xs font-medium text-[#dc2626]">
           <AlertCircle size={15} className="shrink-0 mt-0.5" />
           <span>{error}</span>
         </div>
@@ -47,22 +47,22 @@ export default function ResetPassword() {
 
       {completed ? (
         <div className="space-y-4">
-          <div className="rounded-md border border-white/40 bg-[#1c1c20] p-4 text-xs font-mono text-[#f4f4f5]">
-            <div className="flex items-center gap-2 text-white font-semibold mb-1">
+          <div className="rounded-xl border border-[#d1fae5] bg-[#ecfdf5] p-4 text-xs font-sans text-[#191034]">
+            <div className="flex items-center gap-2 text-[#059669] font-semibold mb-1">
               <CheckCircle2 size={15} />
               <span>Password Updated Successfully</span>
             </div>
-            <p className="text-[#a1a1aa] leading-relaxed mt-1">
+            <p className="text-[#514969] leading-relaxed mt-1">
               Your security credentials have been updated. You can now authenticate into your Confluo workspace.
             </p>
           </div>
 
           <Link
             to="/login"
-            className="flex w-full items-center justify-center gap-2 rounded-md border border-white bg-white text-black py-2.5 font-mono text-xs font-semibold text-[#09090b] hover:bg-zinc-200 transition-all"
+            className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#7c3aed] py-2.5 font-sans text-sm font-semibold text-white hover:bg-[#6d28d9] transition-all"
           >
             <span>Proceed to Sign In</span>
-            <ArrowRight size={13} />
+            <ArrowRight size={15} />
           </Link>
         </div>
       ) : (
@@ -91,25 +91,25 @@ export default function ResetPassword() {
             />
           </div>
 
-          <p className="font-mono text-[11px] text-[#71717a]">
+          <p className="font-mono text-[11px] text-[#847ba0]">
             {token ? `Reset token verified: ${token.slice(0, 8)}…` : "Recovery session active"}
           </p>
 
           <button
             type="submit"
             disabled={pending}
-            className="mt-2 flex w-full items-center justify-center gap-2 rounded-md border border-white bg-white py-2.5 font-mono text-xs font-semibold text-[#09090b] transition-all hover:bg-zinc-200 hover:shadow-[0_0_15px_rgba(255,255,255,0.22)] disabled:opacity-60 disabled:cursor-not-allowed"
+            className="mt-2 flex w-full items-center justify-center gap-2 rounded-lg bg-[#7c3aed] py-2.5 font-sans text-sm font-semibold text-white shadow-[0_2px_4px_rgba(25,16,52,0.12),0_8px_20px_rgba(124,58,237,0.25)] transition-all hover:bg-[#6d28d9] disabled:opacity-60 disabled:cursor-not-allowed"
           >
             <span>{pending ? "Updating credentials…" : "Confirm new password"}</span>
-            <ArrowRight size={13} />
+            <ArrowRight size={15} />
           </button>
 
           <div className="pt-2 text-center">
             <Link
               to="/login"
-              className="inline-flex items-center gap-1 font-mono text-xs text-[#a1a1aa] hover:text-[#f4f4f5] transition-colors"
+              className="inline-flex items-center gap-1.5 font-sans text-sm font-medium text-[#686082] hover:text-[#7c3aed] transition-colors"
             >
-              <ArrowLeft size={12} />
+              <ArrowLeft size={13} />
               <span>Back to Sign In</span>
             </Link>
           </div>
