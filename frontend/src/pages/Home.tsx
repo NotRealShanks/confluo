@@ -144,7 +144,7 @@ export default function Home() {
           to="/projects/new"
           role="button"
           aria-label="Create Workspace"
-          className="inline-flex items-center gap-2 rounded-lg bg-[#7c3aed] text-white px-5 py-2.5 font-sans text-sm font-semibold hover:bg-[#6d28d9] shadow-[0_2px_4px_rgba(25,16,52,0.12),0_8px_20px_rgba(124,58,237,0.25)] transition-all shrink-0 self-start sm:self-auto"
+          className="confluo-press inline-flex items-center gap-2 rounded-lg bg-[#7c3aed] text-white px-5 py-2.5 font-sans text-sm font-semibold hover:bg-[#6d28d9] shadow-[0_2px_4px_rgba(25,16,52,0.12),0_8px_20px_rgba(124,58,237,0.25)] shrink-0 self-start sm:self-auto"
         >
           <Plus size={16} />
           <span>Create Workspace</span>
@@ -164,7 +164,7 @@ export default function Home() {
               <Link
                 key={tpl.id}
                 to={`/projects/new?template=${tpl.id}`}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#d5cfef] bg-white px-2.5 py-1 font-mono text-[11px] text-[#191034] hover:border-[#7c3aed]/50 hover:bg-[#f4f3fb] transition-colors"
+                className="confluo-press inline-flex items-center gap-1.5 rounded-lg border border-[#d5cfef] bg-white px-2.5 py-1 font-mono text-[11px] text-[#191034] hover:border-[#7c3aed]/50 hover:bg-[#f4f3fb]"
               >
                 <TemplateIcon icon={templateMeta.icon} className="h-3.5 w-3.5" />
                 <span>{tpl.label}</span>

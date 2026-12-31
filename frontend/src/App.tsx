@@ -1,5 +1,8 @@
-import { Route, Routes } from "react-router";
+import { useEffect } from "react";
+import { Route, Routes, useLocation } from "react-router";
+import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import RequireAuth from "./components/RequireAuth";
+import { PageTransition } from "./components/PageTransition";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
@@ -14,6 +17,7 @@ import ProfilePage from "./pages/ProfilePage";
 import ProfileSettingsPage from "./pages/ProfileSettingsPage";
 import LandingPage from "./pages/LandingPage";
 import { useAuth } from "./auth/context";
+import { smoothScrollToSection } from "./utils/smoothScroll";
 
 import NotFoundPage from "./pages/NotFoundPage";
 
@@ -37,25 +41,165 @@ function RootEntry() {
 }
 
 export default function App() {
+  const location = useLocation();
+
+  // Honor hash links arriving from another route (e.g. /login -> /landing#features)
+  useEffect(() => {
+    if (!location.hash) return;
+    const id = location.hash.slice(1);
+    const timer = window.setTimeout(() => {
+      smoothScrollToSection(id);
+    }, 340);
+    return () => window.clearTimeout(timer);
+  }, [location.pathname, location.hash]);
+
+  const handleExitComplete = () => {
+    if (!window.location.hash) {
+      window.scrollTo({ top: 0, behavior: "auto" });
+    }
+  };
+
   return (
-    <Routes>
-      <Route path="/" element={<RootEntry />} />
-      <Route path="/landing" element={<LandingPage />} />
-      <Route path="/login" element={<Login />} />
-      <Route path="/signup" element={<Signup />} />
-      <Route path="/forgot-password" element={<ForgotPassword />} />
-      <Route path="/reset-password" element={<ResetPassword />} />
-      <Route path="/verify-email" element={<EmailVerificationNotice />} />
-      <Route path="/oauth/callback" element={<OAuthCallback />} />
-      <Route path="/share/:token" element={<GuestProjectPage />} />
-      <Route element={<RequireAuth />}>
-        <Route path="/dashboard" element={<Home />} />
-        <Route path="projects/new" element={<CreateProjectPage />} />
-        <Route path="projects/:id" element={<ProjectPage />} />
-        <Route path="profile" element={<ProfilePage />} />
-        <Route path="settings/profile" element={<ProfileSettingsPage />} />
-      </Route>
-      <Route path="*" element={<NotFoundPage />} />
-    </Routes>
+    <MotionConfig reducedMotion="user">
+      {/* Slim route-transition indicator along the top edge */}
+      {location.key !== "default" && (
+        <motion.div
+          key={location.key}
+          aria-hidden="true"
+          initial={{ scaleX: 0, opacity: 1 }}
+          animate={{ scaleX: 1, opacity: [1, 1, 0] }}
+          transition={{ duration: 0.52, times: [0, 0.72, 1], ease: [0.22, 1, 0.36, 1] }}
+          className="pointer-events-none fixed top-0 left-0 right-0 z-[100] h-[2px] origin-left bg-gradient-to-r from-[#7c3aed] via-[#a855f7] to-[#6ee7b7]"
+        />
+      )}
+
+      <AnimatePresence mode="wait" initial={false} onExitComplete={handleExitComplete}>
+        <Routes location={location} key={location.pathname}>
+          <Route
+            path="/"
+            element={
+              <PageTransition>
+                <RootEntry />
+              </PageTransition>
+            }
+          />
+          <Route
+            path="/landing"
+            element={
+              <PageTransition>
+                <LandingPage />
+              </PageTransition>
+            }
+          />
+          <Route
+            path="/login"
+            element={
+              <PageTransition>
+                <Login />
+              </PageTransition>
+            }
+          />
+          <Route
+            path="/signup"
+            element={
+              <PageTransition>
+                <Signup />
+              </PageTransition>
+            }
+          />
+          <Route
+            path="/forgot-password"
+            element={
+              <PageTransition>
+                <ForgotPassword />
+              </PageTransition>
+            }
+          />
+          <Route
+            path="/reset-password"
+            element={
+              <PageTransition>
+                <ResetPassword />
+              </PageTransition>
+            }
+          />
+          <Route
+            path="/verify-email"
+            element={
+              <PageTransition>
+                <EmailVerificationNotice />
+              </PageTransition>
+            }
+          />
+          <Route
+            path="/oauth/callback"
+            element={
+              <PageTransition variant="fade">
+                <OAuthCallback />
+              </PageTransition>
+            }
+          />
+          <Route
+            path="/share/:token"
+            element={
+              <PageTransition variant="fade">
+                <GuestProjectPage />
+              </PageTransition>
+            }
+          />
+          <Route element={<RequireAuth />}>
+            <Route
+              path="/dashboard"
+              element={
+                <PageTransition>
+                  <Home />
+                </PageTransition>
+              }
+            />
+            <Route
+              path="projects/new"
+              element={
+                <PageTransition>
+                  <CreateProjectPage />
+                </PageTransition>
+              }
+            />
+            <Route
+              path="projects/:id"
+              element={
+                <PageTransition variant="fade">
+                  <ProjectPage />
+                </PageTransition>
+              }
+            />
+            <Route
+              path="profile"
+              element={
+                <PageTransition>
+                  <ProfilePage />
+                </PageTransition>
+              }
+            />
+            <Route
+              path="settings/profile"
+              element={
+                <PageTransition>
+                  <ProfileSettingsPage />
+                </PageTransition>
+              }
+            />
+          </Route>
+          <Route
+            path="*"
+            element={
+              <PageTransition>
+                <NotFoundPage />
+              </PageTransition>
+            }
+          />
+        </Routes>
+      </AnimatePresence>
+    </MotionConfig>
   );
 }
+

@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import { ArrowRight, Sparkles, ChevronDown, ShieldCheck, Zap, Terminal, Bot } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { MultiplayerMockEditor } from "./MultiplayerMockEditor";
+import { handleSmoothAnchorClick } from "../utils/smoothScroll";
 
 const HERO_LINE_1 = "Code together.";
 const HERO_ROTATING_LINES = [
@@ -51,10 +52,11 @@ export function HeroSection() {
           {/* Announcement Link */}
           <motion.a
             href="#sandbox"
+            onClick={handleSmoothAnchorClick("sandbox")}
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4, ease: "easeOut" }}
-            className="group inline-flex items-center gap-2 rounded-full border border-[#d5cfef] bg-[#f4f3fb]/90 px-3.5 py-1 text-xs text-[#514969] mb-8 backdrop-blur-sm transition-colors hover:border-[#7c3aed]/50 hover:bg-[#ece9fd]"
+            className="confluo-press group inline-flex items-center gap-2 rounded-full border border-[#d5cfef] bg-[#f4f3fb]/90 px-3.5 py-1 text-xs text-[#514969] mb-8 backdrop-blur-sm hover:border-[#7c3aed]/50 hover:bg-[#ece9fd]"
           >
             <Sparkles size={12} className="text-[#7c3aed]" />
             <span className="font-semibold text-[#191034]">Confluo 2.0</span>
@@ -111,18 +113,19 @@ export function HeroSection() {
           >
             <Link
               to="/signup"
-              className="inline-flex items-center gap-2 rounded-lg bg-[#7c3aed] text-white px-6 py-3 font-sans text-sm font-semibold transition-all hover:bg-[#6d28d9] shadow-[0_2px_4px_rgba(25,16,52,0.12),0_10px_24px_rgba(124,58,237,0.28)] focus-visible:outline-2 focus-visible:outline-[#7c3aed] focus-visible:outline-offset-2"
+              className="confluo-press group inline-flex items-center gap-2 rounded-lg bg-[#7c3aed] text-white px-6 py-3 font-sans text-sm font-semibold hover:bg-[#6d28d9] shadow-[0_2px_4px_rgba(25,16,52,0.12),0_10px_24px_rgba(124,58,237,0.28)] focus-visible:outline-2 focus-visible:outline-[#7c3aed] focus-visible:outline-offset-2"
             >
               <span>Start coding together</span>
-              <ArrowRight size={15} />
+              <ArrowRight size={15} className="transition-transform duration-200 group-hover:translate-x-0.5" />
             </Link>
 
             <a
               href="#how-it-works"
-              className="inline-flex items-center gap-2 rounded-lg border border-[#d5cfef] bg-white px-6 py-3 font-sans text-sm font-medium text-[#191034] shadow-[0_1px_2px_rgba(25,16,52,0.04)] transition-colors hover:border-[#7c3aed]/50 hover:bg-[#f4f3fb] focus-visible:outline-2 focus-visible:outline-[#7c3aed] focus-visible:outline-offset-2"
+              onClick={handleSmoothAnchorClick("how-it-works")}
+              className="confluo-press group inline-flex items-center gap-2 rounded-lg border border-[#d5cfef] bg-white px-6 py-3 font-sans text-sm font-medium text-[#191034] shadow-[0_1px_2px_rgba(25,16,52,0.04)] hover:border-[#7c3aed]/50 hover:bg-[#f4f3fb] focus-visible:outline-2 focus-visible:outline-[#7c3aed] focus-visible:outline-offset-2"
             >
               <span>Explore how it works</span>
-              <ChevronDown size={14} className="text-[#686082]" />
+              <ChevronDown size={14} className="text-[#686082] transition-transform duration-200 group-hover:translate-y-0.5" />
             </a>
           </motion.div>
         </div>

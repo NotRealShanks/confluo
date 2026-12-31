@@ -534,7 +534,7 @@ export default function CreateProjectPage() {
             <div className="flex flex-wrap items-center gap-3">
               <Link
                 to="/dashboard"
-                className="rounded-xl border border-[#d5cfef] bg-white px-4 py-2 font-mono text-xs font-medium text-[#191034] hover:bg-[#f4f3fb] transition-colors"
+                className="confluo-press rounded-xl border border-[#d5cfef] bg-white px-4 py-2 font-mono text-xs font-medium text-[#191034] hover:bg-[#f4f3fb]"
               >
                 Cancel
               </Link>
@@ -542,7 +542,7 @@ export default function CreateProjectPage() {
               <button
                 type="submit"
                 disabled={submitting || !title.trim()}
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#7c3aed] bg-[#7c3aed] text-white px-6 py-2 font-mono text-xs font-semibold hover:bg-[#6d28d9] hover:shadow-[0_8px_24px_rgba(124,58,237,0.28)] disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer"
+                className="confluo-press inline-flex items-center justify-center gap-2 rounded-xl border border-[#7c3aed] bg-[#7c3aed] text-white px-6 py-2 font-mono text-xs font-semibold hover:bg-[#6d28d9] hover:shadow-[0_8px_24px_rgba(124,58,237,0.28)] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
               >
                 {submitting ? (
                   <>

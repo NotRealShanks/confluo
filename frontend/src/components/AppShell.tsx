@@ -1,5 +1,6 @@
 import { Component, Suspense, useEffect, useMemo, useState, type ErrorInfo, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router";
+import { AnimatePresence, motion } from "motion/react";
 import AccountMenu from "./AccountMenu";
 import { InboxNotificationMenu } from "../comments";
 import { LiveblocksProvider } from "@liveblocks/react/suspense";
@@ -121,7 +122,7 @@ export default function AppShell({
       <header className="sticky top-0 z-40 border-b border-[#e4dff5] bg-white/92 backdrop-blur-md">
         <div className={`mx-auto flex ${width} items-center justify-between px-4 sm:px-6 py-2.5`}>
           <div className="flex items-center gap-6">
-            <Link to="/dashboard" className="flex items-center gap-2.5 group">
+            <Link to="/dashboard" className="confluo-press flex items-center gap-2.5 group">
               <span className="flex h-8 w-8 items-center justify-center rounded-xl border border-[#d5cfef] bg-[#f4f3fb] text-[#7c3aed] font-mono text-xs font-bold transition-colors group-hover:bg-[#ece9fd] group-hover:border-[#7c3aed]/50">
                 <Terminal size={14} />
               </span>
@@ -132,10 +133,10 @@ export default function AppShell({
             </Link>
 
             <nav className="hidden sm:flex items-center gap-4 font-sans text-sm text-[#686082]">
-              <Link to="/dashboard" className="text-[#191034] font-semibold hover:text-[#7c3aed] transition-colors">
+              <Link to="/dashboard" className="confluo-press text-[#191034] font-semibold hover:text-[#7c3aed]">
                 Workspaces
               </Link>
-              <Link to="/landing" className="hover:text-[#7c3aed] transition-colors">
+              <Link to="/landing" className="confluo-press hover:text-[#7c3aed]">
                 Public Overview
               </Link>
             </nav>
@@ -149,7 +150,7 @@ export default function AppShell({
                 setPaletteOpen(true);
               }}
               aria-label="Open command palette"
-              className="inline-flex items-center gap-2 rounded-lg border border-[#d5cfef] bg-white px-2.5 sm:px-3 py-1.5 font-sans text-xs font-medium text-[#514969] hover:border-[#7c3aed]/50 hover:bg-[#f4f3fb] hover:text-[#191034] transition-colors"
+              className="confluo-press inline-flex items-center gap-2 rounded-lg border border-[#d5cfef] bg-white px-2.5 sm:px-3 py-1.5 font-sans text-xs font-medium text-[#514969] hover:border-[#7c3aed]/50 hover:bg-[#f4f3fb] hover:text-[#191034]"
             >
               <Search size={13} className="text-[#7c3aed]" />
               <span className="hidden sm:inline">Quick Jump</span>
@@ -180,17 +181,26 @@ export default function AppShell({
       <main className={`mx-auto ${width} px-4 sm:px-6 py-8`}>{children}</main>
 
       {/* Command Palette Modal */}
-      {paletteOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-start justify-center bg-[#191034]/45 backdrop-blur-sm pt-24 px-4"
-          onClick={() => setPaletteOpen(false)}
-        >
-          <div
-            role="dialog"
-            aria-label="Command palette"
-            className="w-full max-w-lg rounded-2xl border border-[#d5cfef] bg-white shadow-2xl overflow-hidden"
-            onClick={(e) => e.stopPropagation()}
+      <AnimatePresence>
+        {paletteOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            className="fixed inset-0 z-50 flex items-start justify-center bg-[#191034]/45 backdrop-blur-sm pt-24 px-4"
+            onClick={() => setPaletteOpen(false)}
           >
+            <motion.div
+              role="dialog"
+              aria-label="Command palette"
+              initial={{ opacity: 0, y: -12, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -8, scale: 0.98 }}
+              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              className="w-full max-w-lg rounded-2xl border border-[#d5cfef] bg-white shadow-2xl overflow-hidden"
+              onClick={(e) => e.stopPropagation()}
+            >
             <div className="flex items-center gap-2.5 border-b border-[#ece9fd] px-4 py-3">
               <Search size={15} className="text-[#7c3aed]" />
               <input
@@ -250,9 +260,10 @@ export default function AppShell({
                 })
               )}
             </div>
-          </div>
-        </div>
-      )}
+          </motion.div>
+        </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

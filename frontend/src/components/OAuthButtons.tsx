@@ -2,7 +2,7 @@ import { oauthUrl } from "../api/client";
 import { GitHubIcon, GoogleIcon } from "./icons";
 
 const BUTTON_CLASS =
-  "flex w-full items-center justify-center gap-2.5 rounded-lg border border-[#d5cfef] bg-white px-4 py-2.5 font-sans text-sm font-medium text-[#191034] shadow-[0_1px_2px_rgba(25,16,52,0.03)] transition-all hover:border-[#7c3aed]/50 hover:bg-[#f4f3fb]";
+  "confluo-press flex w-full items-center justify-center gap-2.5 rounded-lg border border-[#d5cfef] bg-white px-4 py-2.5 font-sans text-sm font-medium text-[#191034] shadow-[0_1px_2px_rgba(25,16,52,0.03)] hover:border-[#7c3aed]/50 hover:bg-[#f4f3fb]";
 
 export default function OAuthButtons() {
   return (

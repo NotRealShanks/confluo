@@ -30,7 +30,7 @@ export default function AuthLayout({
           <div>
             {/* Brand Header */}
             <div className="flex items-center justify-between pb-5 border-b border-[#ece9fd]">
-              <Link to="/" className="flex items-center gap-2.5 group">
+              <Link to="/" className="confluo-press flex items-center gap-2.5 group">
                 <span className="flex h-8 w-8 items-center justify-center rounded-xl border border-[#d5cfef] bg-[#f4f3fb] text-[#7c3aed] font-mono text-xs font-bold transition-colors group-hover:bg-[#ece9fd] group-hover:border-[#7c3aed]/50">
                   <Terminal size={15} />
                 </span>
@@ -42,9 +42,9 @@ export default function AuthLayout({
 
               <Link
                 to="/"
-                className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 font-sans text-xs font-medium text-[#686082] hover:bg-[#f4f3fb] hover:text-[#7c3aed] transition-colors"
+                className="confluo-press group inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 font-sans text-xs font-medium text-[#686082] hover:bg-[#f4f3fb] hover:text-[#7c3aed]"
               >
-                <ArrowLeft size={13} />
+                <ArrowLeft size={13} className="transition-transform duration-200 group-hover:-translate-x-0.5" />
                 <span>Home</span>
               </Link>
             </div>

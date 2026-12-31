@@ -77,10 +77,10 @@ export default function Signup() {
         <button
           type="submit"
           disabled={pending}
-          className="mt-2 flex w-full items-center justify-center gap-2 rounded-lg bg-[#7c3aed] py-2.5 font-sans text-sm font-semibold text-white shadow-[0_2px_4px_rgba(25,16,52,0.12),0_8px_20px_rgba(124,58,237,0.25)] transition-all hover:bg-[#6d28d9] disabled:opacity-60 disabled:cursor-not-allowed"
+          className="confluo-press group mt-2 flex w-full items-center justify-center gap-2 rounded-lg bg-[#7c3aed] py-2.5 font-sans text-sm font-semibold text-white shadow-[0_2px_4px_rgba(25,16,52,0.12),0_8px_20px_rgba(124,58,237,0.25)] hover:bg-[#6d28d9] disabled:opacity-60 disabled:cursor-not-allowed"
         >
           <span>{pending ? "Creating account…" : "Create Confluo Account"}</span>
-          <ArrowRight size={15} />
+          <ArrowRight size={15} className="transition-transform duration-200 group-hover:translate-x-0.5" />
         </button>
       </form>
 

@@ -274,7 +274,7 @@ export default function ProfileSettingsPage() {
               <button
                 type="submit"
                 disabled={pending}
-                className="rounded-xl border border-[#7c3aed] bg-[#7c3aed] text-white px-5 py-2 font-mono text-xs font-semibold hover:bg-[#6d28d9] hover:shadow-[0_8px_20px_rgba(124,58,237,0.25)] disabled:opacity-60 disabled:cursor-not-allowed transition-all cursor-pointer"
+                className="confluo-press rounded-xl border border-[#7c3aed] bg-[#7c3aed] text-white px-5 py-2 font-mono text-xs font-semibold hover:bg-[#6d28d9] hover:shadow-[0_8px_20px_rgba(124,58,237,0.25)] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
               >
                 {pending ? "Saving…" : "Save Profile"}
               </button>

@@ -31,7 +31,7 @@ export default function NotFoundPage() {
         <div className="mt-7 flex flex-col gap-2.5 font-sans text-sm">
           <Link
             to="/dashboard"
-            className="flex items-center justify-center gap-2 rounded-lg bg-[#7c3aed] py-2.5 font-semibold text-white hover:bg-[#6d28d9] transition-all"
+            className="confluo-press flex items-center justify-center gap-2 rounded-lg bg-[#7c3aed] py-2.5 font-semibold text-white hover:bg-[#6d28d9]"
           >
             <FolderKanban size={15} />
             <span>Return to Workspaces</span>
@@ -39,9 +39,9 @@ export default function NotFoundPage() {
 
           <Link
             to="/"
-            className="flex items-center justify-center gap-2 rounded-lg border border-[#d5cfef] bg-white py-2.5 font-medium text-[#191034] hover:bg-[#f4f3fb] transition-colors"
+            className="confluo-press group flex items-center justify-center gap-2 rounded-lg border border-[#d5cfef] bg-white py-2.5 font-medium text-[#191034] hover:bg-[#f4f3fb]"
           >
-            <ArrowLeft size={14} />
+            <ArrowLeft size={14} className="transition-transform duration-200 group-hover:-translate-x-0.5" />
             <span>Back to Homepage</span>
           </Link>
         </div>

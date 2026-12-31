@@ -43,15 +43,15 @@ export default function ProfilePage() {
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
           <Link
             to="/settings/profile"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#7c3aed] bg-[#7c3aed] px-4 py-2 font-mono text-xs font-semibold text-white hover:bg-[#6d28d9] hover:shadow-[0_8px_20px_rgba(124,58,237,0.25)] transition-all"
+            className="confluo-press group inline-flex items-center gap-1.5 rounded-xl border border-[#7c3aed] bg-[#7c3aed] px-4 py-2 font-mono text-xs font-semibold text-white hover:bg-[#6d28d9] hover:shadow-[0_8px_20px_rgba(124,58,237,0.25)]"
           >
             <span>Edit Profile Settings</span>
-            <ArrowRight size={13} />
+            <ArrowRight size={13} className="transition-transform duration-200 group-hover:translate-x-0.5" />
           </Link>
 
           <Link
             to="/dashboard"
-            className="font-mono text-xs text-[#686082] hover:text-[#191034] transition-colors"
+            className="confluo-press font-mono text-xs text-[#686082] hover:text-[#191034]"
           >
             ← Back to workspaces
           </Link>

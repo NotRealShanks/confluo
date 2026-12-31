@@ -59,10 +59,10 @@ export default function ResetPassword() {
 
           <Link
             to="/login"
-            className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#7c3aed] py-2.5 font-sans text-sm font-semibold text-white hover:bg-[#6d28d9] transition-all"
+            className="confluo-press group flex w-full items-center justify-center gap-2 rounded-lg bg-[#7c3aed] py-2.5 font-sans text-sm font-semibold text-white hover:bg-[#6d28d9]"
           >
             <span>Proceed to Sign In</span>
-            <ArrowRight size={15} />
+            <ArrowRight size={15} className="transition-transform duration-200 group-hover:translate-x-0.5" />
           </Link>
         </div>
       ) : (
@@ -98,18 +98,18 @@ export default function ResetPassword() {
           <button
             type="submit"
             disabled={pending}
-            className="mt-2 flex w-full items-center justify-center gap-2 rounded-lg bg-[#7c3aed] py-2.5 font-sans text-sm font-semibold text-white shadow-[0_2px_4px_rgba(25,16,52,0.12),0_8px_20px_rgba(124,58,237,0.25)] transition-all hover:bg-[#6d28d9] disabled:opacity-60 disabled:cursor-not-allowed"
+            className="confluo-press group mt-2 flex w-full items-center justify-center gap-2 rounded-lg bg-[#7c3aed] py-2.5 font-sans text-sm font-semibold text-white shadow-[0_2px_4px_rgba(25,16,52,0.12),0_8px_20px_rgba(124,58,237,0.25)] hover:bg-[#6d28d9] disabled:opacity-60 disabled:cursor-not-allowed"
           >
             <span>{pending ? "Updating credentials…" : "Confirm new password"}</span>
-            <ArrowRight size={15} />
+            <ArrowRight size={15} className="transition-transform duration-200 group-hover:translate-x-0.5" />
           </button>
 
           <div className="pt-2 text-center">
             <Link
               to="/login"
-              className="inline-flex items-center gap-1.5 font-sans text-sm font-medium text-[#686082] hover:text-[#7c3aed] transition-colors"
+              className="confluo-press group inline-flex items-center gap-1.5 font-sans text-sm font-medium text-[#686082] hover:text-[#7c3aed]"
             >
-              <ArrowLeft size={13} />
+              <ArrowLeft size={13} className="transition-transform duration-200 group-hover:-translate-x-0.5" />
               <span>Back to Sign In</span>
             </Link>
           </div>

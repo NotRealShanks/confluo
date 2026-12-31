@@ -34,10 +34,10 @@ export default function EmailVerificationNotice() {
 
         <Link
           to="/login"
-          className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#7c3aed] py-2.5 font-sans text-sm font-semibold text-white hover:bg-[#6d28d9] transition-all"
+          className="confluo-press group flex w-full items-center justify-center gap-2 rounded-lg bg-[#7c3aed] py-2.5 font-sans text-sm font-semibold text-white hover:bg-[#6d28d9]"
         >
           <span>Return to Sign In</span>
-          <ArrowRight size={15} />
+          <ArrowRight size={15} className="transition-transform duration-200 group-hover:translate-x-0.5" />
         </Link>
       </div>
     </AuthLayout>

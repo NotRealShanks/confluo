@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import { ArrowRight, Terminal } from "lucide-react";
 import { motion } from "motion/react";
+import { handleSmoothAnchorClick } from "../utils/smoothScroll";
 
 export function CtaFooterSection() {
   return (
@@ -33,15 +34,15 @@ export function CtaFooterSection() {
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
               <Link
                 to="/signup"
-                className="inline-flex items-center gap-2 rounded-lg bg-[#7c3aed] text-white px-7 py-3.5 font-sans text-sm font-semibold transition-all hover:bg-[#6d28d9] shadow-[0_2px_4px_rgba(25,16,52,0.12),0_10px_28px_rgba(124,58,237,0.28)] focus-visible:outline-2 focus-visible:outline-[#7c3aed] focus-visible:outline-offset-2"
+                className="confluo-press group inline-flex items-center gap-2 rounded-lg bg-[#7c3aed] text-white px-7 py-3.5 font-sans text-sm font-semibold hover:bg-[#6d28d9] shadow-[0_2px_4px_rgba(25,16,52,0.12),0_10px_28px_rgba(124,58,237,0.28)] focus-visible:outline-2 focus-visible:outline-[#7c3aed] focus-visible:outline-offset-2"
               >
                 <span>Start coding together</span>
-                <ArrowRight size={15} />
+                <ArrowRight size={15} className="transition-transform duration-200 group-hover:translate-x-0.5" />
               </Link>
 
               <Link
                 to="/login"
-                className="inline-flex items-center gap-2 rounded-lg border border-[#d5cfef] bg-white px-6 py-3.5 font-sans text-sm font-medium text-[#191034] transition-colors hover:border-[#7c3aed]/50 hover:bg-[#f4f3fb]"
+                className="confluo-press inline-flex items-center gap-2 rounded-lg border border-[#d5cfef] bg-white px-6 py-3.5 font-sans text-sm font-medium text-[#191034] hover:border-[#7c3aed]/50 hover:bg-[#f4f3fb]"
               >
                 <span>Sign in to account</span>
               </Link>
@@ -54,7 +55,7 @@ export function CtaFooterSection() {
       <div className="bg-white py-12">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 grid grid-cols-2 md:grid-cols-4 gap-8 pb-10 border-b border-[#ece9fd]">
           <div className="col-span-2 md:col-span-1">
-            <Link to="/" className="flex items-center gap-2 text-[#191034] hover:text-[#7c3aed] transition-colors">
+            <Link to="/" className="confluo-press flex items-center gap-2 text-[#191034] hover:text-[#7c3aed] transition-colors">
               <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#d5cfef] bg-[#f4f3fb] text-[#7c3aed]">
                 <Terminal size={13} />
               </span>
@@ -68,9 +69,9 @@ export function CtaFooterSection() {
           <div className="space-y-2.5 text-sm font-sans">
             <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#191034] font-semibold">Product</div>
             <ul className="space-y-2 text-[#686082]">
-              <li><a href="#features" className="hover:text-[#7c3aed] transition-colors">Capabilities</a></li>
-              <li><a href="#how-it-works" className="hover:text-[#7c3aed] transition-colors">Workflow</a></li>
-              <li><a href="#sandbox" className="hover:text-[#7c3aed] transition-colors">E2B Sandboxes</a></li>
+              <li><a href="#features" onClick={handleSmoothAnchorClick("features")} className="hover:text-[#7c3aed] transition-colors">Capabilities</a></li>
+              <li><a href="#how-it-works" onClick={handleSmoothAnchorClick("how-it-works")} className="hover:text-[#7c3aed] transition-colors">Workflow</a></li>
+              <li><a href="#sandbox" onClick={handleSmoothAnchorClick("sandbox")} className="hover:text-[#7c3aed] transition-colors">E2B Sandboxes</a></li>
             </ul>
           </div>
 
