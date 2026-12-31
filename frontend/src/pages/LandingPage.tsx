@@ -4,7 +4,6 @@ import { HeroSection } from "../landing/HeroSection";
 import { RuntimeMarqueeSection } from "../landing/RuntimeMarqueeSection";
 import { HowItWorksSection } from "../landing/HowItWorksSection";
 import { FeatureGridSection } from "../landing/FeatureGridSection";
-import { TestimonialsSection } from "../landing/TestimonialsSection";
 import { TechStripSection } from "../landing/TechStripSection";
 import { CtaFooterSection } from "../landing/CtaFooterSection";
 
@@ -30,14 +29,11 @@ export default function LandingPage() {
         {/* 5. Asymmetric Bento Feature Matrix */}
         <FeatureGridSection />
 
-        {/* 6. Developer Social Proof */}
-        <TestimonialsSection />
-
-        {/* 7. Trust / Tech Spec Strip */}
+        {/* 6. Trust / Tech Spec Strip */}
         <TechStripSection />
       </main>
 
-      {/* 8. Final High-Impact CTA & Structured Footer */}
+      {/* 7. Final High-Impact CTA & Structured Footer */}
       <CtaFooterSection />
     </div>
   );

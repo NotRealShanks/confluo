@@ -3,7 +3,6 @@ import { Link } from "react-router";
 import { ArrowRight, Sparkles, ChevronDown, ShieldCheck, Zap, Terminal, Bot } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { MultiplayerMockEditor } from "./MultiplayerMockEditor";
-import { HeroReflectionStage } from "./HeroReflectionStage";
 
 const HERO_LINE_1 = "Code together.";
 const HERO_ROTATING_LINES = [
@@ -132,15 +131,12 @@ export function HeroSection() {
           </motion.div>
         </div>
 
-        {/* Obsidian Floor Reflection & 3D Dark-Glass Prism Stage */}
-        <HeroReflectionStage line1={HERO_LINE_1} line2={activeLine2} />
-
-        {/* Subtle Trust Micro-cues (placed calmly below the obsidian stage) */}
+        {/* Subtle Trust Micro-cues */}
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.5, delay: 0.32 }}
-          className="mt-2 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[11px] font-mono text-zinc-500"
+          className="mt-10 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[11px] font-mono text-zinc-500"
         >
           <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-0.5 text-zinc-400">
             <Bot size={12} className="text-violet-400" />

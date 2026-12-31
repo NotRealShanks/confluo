@@ -47,10 +47,10 @@ describe("Public LandingPage Component & Modern Experience", () => {
       </MemoryRouter>
     );
 
-    // Hero Section & Live Reflection Stage
+    // Hero Section (no reflection stage or big cursor shapes)
     expect(screen.getAllByText(/Code together\./i).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/Without the friction\./i).length).toBeGreaterThan(0);
-    expect(screen.getByTestId("hero-reflection")).toBeDefined();
+    expect(screen.queryByTestId("hero-reflection")).toBeNull();
     expect(screen.getAllByText(/Start coding together/i).length).toBeGreaterThan(0);
     expect(screen.getByText(/Explore how it works/i)).toBeDefined();
 
@@ -199,12 +199,12 @@ describe("Public LandingPage Component & Modern Experience", () => {
     fireEvent.click(screen.getByRole("button", { name: /^Run$/i }));
     expect(screen.getByText(/E2B Cloud Sandbox Terminal/i)).toBeDefined();
 
-    // Runtime strip & testimonials
+    // Runtime strip present & reviews removed
     expect(screen.getByText(/Powered by battle-tested runtimes/i)).toBeDefined();
-    expect(screen.getByText(/Loved by engineers who ship together/i)).toBeDefined();
+    expect(screen.queryByText(/Loved by engineers who ship together/i)).toBeNull();
   });
 
-  it("automatically rotates hero headline phrases and syncs them with the reflection stage without a cursor", async () => {
+  it("automatically rotates hero headline phrases without a cursor or reflection stage", async () => {
     vi.useFakeTimers();
     const { container } = render(
       <MemoryRouter>
@@ -222,12 +222,10 @@ describe("Public LandingPage Component & Modern Experience", () => {
       </MemoryRouter>
     );
 
-    // No cursor badge rendered inside the hero headline
+    // No cursor badge or reflection stage rendered inside the hero
     expect(container.querySelector(".confluo-vesper-caret")).toBeNull();
+    expect(screen.queryByTestId("hero-reflection")).toBeNull();
     expect(container.querySelector("h1")?.textContent).toContain("Without the friction.");
-
-    const reflection = screen.getByTestId("hero-reflection");
-    expect(reflection.textContent).toContain("Without the friction.");
 
     // Advance past rotation interval, then let AnimatePresence finish exiting/entering
     act(() => {
@@ -238,7 +236,6 @@ describe("Public LandingPage Component & Modern Experience", () => {
     await waitFor(
       () => {
         expect(container.querySelector("h1")?.textContent).toContain("Without merge conflicts.");
-        expect(reflection.textContent).toContain("Without merge conflicts.");
       },
       { timeout: 2500 },
     );
