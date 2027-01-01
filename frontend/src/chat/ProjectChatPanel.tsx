@@ -365,7 +365,7 @@ export function ProjectChatPanel({ projectId, onClose }: ProjectChatPanelProps) 
           )}
 
           {/* Input Area */}
-          <div className="p-2 border-t border-[#27272a] bg-[#121214] shrink-0">
+          <div className="p-2 pb-12 border-t border-[#27272a] bg-[#121214] shrink-0">
             <div className="flex items-end gap-1.5 bg-[#09090b] border border-[#27272a] rounded px-2.5 py-1.5 focus-within:border-white transition-colors">
               <textarea
                 ref={textareaRef}
@@ -396,7 +396,7 @@ export function ProjectChatPanel({ projectId, onClose }: ProjectChatPanelProps) 
 
       {/* Activity Tab */}
       {activeTab === "activity" && (
-        <div className="flex-1 overflow-y-auto p-3 space-y-4" role="tabpanel">
+        <div className="flex-1 overflow-y-auto p-3 pb-12 space-y-4" role="tabpanel">
           {/* Online Members List */}
           <div>
             <div className="flex items-center gap-1.5 text-xs font-semibold text-[#e1e1e1] mb-2">

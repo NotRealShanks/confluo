@@ -127,6 +127,7 @@ export default function ProfileSettingsPage() {
 
   return (
     <AppShell wide>
+      <div className="mx-auto max-w-4xl">
       {/* Top Breadcrumb Navigation */}
       <div className="flex items-center justify-between pb-4 border-b border-[#e4dff5]">
         <Link
@@ -196,7 +197,7 @@ export default function ProfileSettingsPage() {
 
       {/* Tab 1: Profile & Identity */}
       {activeTab === "profile" && (
-        <section className="max-w-2xl rounded-2xl border border-[#d5cfef] bg-white p-6 sm:p-8 shadow-[0_12px_36px_rgba(25,16,52,0.05)]">
+        <section className="w-full rounded-2xl border border-[#d5cfef] bg-white p-6 sm:p-8 shadow-[0_12px_36px_rgba(25,16,52,0.05)]">
           <div className="pb-4 border-b border-[#e4dff5]">
             <h2 className="font-display text-xl font-medium tracking-[-0.02em] text-[#191034]">
               Personal Identity
@@ -285,7 +286,7 @@ export default function ProfileSettingsPage() {
 
       {/* Tab 2: Active Sessions & Devices */}
       {activeTab === "sessions" && (
-        <section className="max-w-3xl rounded-2xl border border-[#d5cfef] bg-white p-6 sm:p-8 shadow-[0_12px_36px_rgba(25,16,52,0.05)]">
+        <section className="w-full rounded-2xl border border-[#d5cfef] bg-white p-6 sm:p-8 shadow-[0_12px_36px_rgba(25,16,52,0.05)]">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#e4dff5]">
             <div>
               <h2 className="font-display text-xl font-medium tracking-[-0.02em] text-[#191034] flex items-center gap-2">
@@ -421,7 +422,7 @@ export default function ProfileSettingsPage() {
 
       {/* Tab 3: Platform Capabilities Guide (What You Can Add, Edit, Remove) */}
       {activeTab === "capabilities" && (
-        <section className="space-y-6 max-w-4xl">
+        <section className="w-full space-y-6">
           {/* Card: What You Can Add */}
           <div className="rounded-2xl border border-[#d5cfef] bg-white p-6 shadow-[0_8px_28px_rgba(25,16,52,0.04)]">
             <div className="flex items-center gap-2.5 pb-3 border-b border-[#e4dff5]">
@@ -558,6 +559,7 @@ export default function ProfileSettingsPage() {
           </div>
         </section>
       )}
+      </div>
     </AppShell>
   );
 }

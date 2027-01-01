@@ -10,7 +10,7 @@ export default function ProfilePage() {
 
   return (
     <AppShell>
-      <section className="max-w-2xl rounded-2xl border border-[#d5cfef] bg-white p-6 sm:p-8 shadow-[0_12px_36px_rgba(25,16,52,0.06)]">
+      <section className="mx-auto max-w-2xl rounded-2xl border border-[#d5cfef] bg-white p-6 sm:p-8 shadow-[0_12px_36px_rgba(25,16,52,0.06)]">
         <div className="flex items-start gap-4 pb-6 border-b border-[#e4dff5]">
           <UserAvatar user={user} className="h-16 w-16 border border-[#d5cfef]" />
           <div className="min-w-0">

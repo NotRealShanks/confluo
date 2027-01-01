@@ -12,7 +12,7 @@ export default function AuthLayout({
   children: ReactNode;
 }) {
   return (
-    <main className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-[#f4f3fb] px-4 py-10 sm:py-14 text-[#191034] selection:bg-[#7c3aed] selection:text-white">
+    <main className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-[#f4f3fb] px-4 py-6 sm:py-8 text-[#191034] selection:bg-[#7c3aed] selection:text-white">
       {/* Fly.io-inspired soft atmospheric washes */}
       <div
         className="pointer-events-none absolute -top-28 -left-24 h-[460px] w-[460px] rounded-full bg-[radial-gradient(circle,rgba(186,197,255,0.55),transparent_70%)] blur-3xl"
@@ -26,10 +26,10 @@ export default function AuthLayout({
       {/* Split Auth Card */}
       <div className="relative z-10 grid w-full max-w-md lg:max-w-[920px] grid-cols-1 lg:grid-cols-12 overflow-hidden rounded-3xl border border-[#d5cfef] bg-white shadow-[0_28px_70px_-24px_rgba(25,16,52,0.18)]">
         {/* Left: Form Panel */}
-        <div className="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-between">
+        <div className="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between">
           <div>
             {/* Brand Header */}
-            <div className="flex items-center justify-between pb-5 border-b border-[#ece9fd]">
+            <div className="flex items-center justify-between pb-4 border-b border-[#ece9fd]">
               <Link to="/" className="confluo-press flex items-center gap-2.5 group">
                 <span className="flex h-8 w-8 items-center justify-center rounded-xl border border-[#d5cfef] bg-[#f4f3fb] text-[#7c3aed] font-mono text-xs font-bold transition-colors group-hover:bg-[#ece9fd] group-hover:border-[#7c3aed]/50">
                   <Terminal size={15} />
@@ -50,24 +50,24 @@ export default function AuthLayout({
             </div>
 
             {/* Title & Context */}
-            <div className="mt-7">
+            <div className="mt-5">
               <h1 className="font-display text-3xl font-medium tracking-[-0.025em] text-[#191034] leading-tight">
                 {title}
               </h1>
               {subtitle && (
-                <p className="mt-2 text-sm text-[#686082] leading-relaxed font-sans">
+                <p className="mt-1.5 text-sm text-[#686082] leading-relaxed font-sans">
                   {subtitle}
                 </p>
               )}
             </div>
 
             {/* Form & Actions */}
-            <div className="mt-6">{children}</div>
+            <div className="mt-5">{children}</div>
           </div>
         </div>
 
         {/* Right: Deep Midnight-Plum Showcase Panel (Fly.io contrast style) */}
-        <aside className="hidden lg:flex lg:col-span-5 relative flex-col justify-between bg-[#191034] p-9 text-white overflow-hidden">
+        <aside className="hidden lg:flex lg:col-span-5 relative flex-col justify-between bg-[#191034] p-7 text-white overflow-hidden">
           <div
             className="pointer-events-none absolute -top-20 -right-20 h-64 w-64 rounded-full bg-[radial-gradient(circle,rgba(124,58,237,0.55),transparent_70%)] blur-2xl"
             aria-hidden="true"
@@ -83,7 +83,7 @@ export default function AuthLayout({
               <span>Cloud IDE • Micro-VMs</span>
             </span>
 
-            <h2 className="mt-5 font-display text-[1.75rem] font-medium leading-[1.15] tracking-[-0.02em] text-white">
+            <h2 className="mt-4 font-display text-[1.75rem] font-medium leading-[1.15] tracking-[-0.02em] text-white">
               Shared codebases, fast-booting sandboxes.
             </h2>
             <p className="mt-3 text-sm text-[#d5cfef]/85 leading-relaxed font-sans">
@@ -92,7 +92,7 @@ export default function AuthLayout({
           </div>
 
           {/* Embedded Terminal Card */}
-          <div className="relative my-6 rounded-2xl border border-white/10 bg-[#120a26]/90 p-4 font-mono text-[11px] leading-relaxed shadow-xl">
+          <div className="relative my-5 rounded-2xl border border-white/10 bg-[#120a26]/90 p-4 font-mono text-[11px] leading-relaxed shadow-xl">
             <div className="flex items-center gap-1.5 pb-3 mb-3 border-b border-white/10">
               <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f56]/80" />
               <span className="h-2.5 w-2.5 rounded-full bg-[#ffbd2e]/80" />
@@ -122,7 +122,7 @@ export default function AuthLayout({
       </div>
 
       {/* Footer Meta */}
-      <div className="relative z-10 mt-7 text-center font-mono text-[11px] text-[#847ba0]">
+      <div className="relative z-10 mt-4 text-center font-mono text-[11px] text-[#847ba0]">
         <span>Protected by enterprise-grade cryptographic authentication</span>
       </div>
     </main>

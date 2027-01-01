@@ -372,7 +372,7 @@ export default function Home() {
             >
               <div>
                 {/* Card Header */}
-                <div className="flex items-center justify-between gap-3 pb-3 border-b border-[#ece9fd]">
+                <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#ece9fd]">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#f4f3fb] border border-[#d5cfef] text-[#7c3aed] group-hover:bg-[#7c3aed] group-hover:text-white transition-colors shrink-0">
                       <FolderCode size={15} />
@@ -381,19 +381,13 @@ export default function Home() {
                       <span className="block font-mono text-[10px] text-[#847ba0] truncate">
                         room_{project.id.slice(-6)}
                       </span>
-                      <span className="flex items-center gap-1.5 text-[10px] text-[#686082] font-mono">
-                        <span className="h-1.5 w-1.5 rounded-full bg-[#10b981]" />
+                      <span className="flex items-center gap-1.5 text-[10px] text-[#686082] font-mono whitespace-nowrap">
+                        <span className="h-1.5 w-1.5 rounded-full bg-[#10b981] shrink-0" />
                         <span>Liveblocks Sync</span>
                       </span>
                     </div>
                   </div>
-                  <div className="flex items-center gap-1.5">
-                    {project.templateId && project.templateId !== "blank" && (
-                      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded border border-[#d5cfef] bg-[#f4f3fb] text-[10px] font-mono font-medium text-[#514969]">
-                        <TemplateIcon icon={getTemplateById(project.templateId).icon} className="h-3 w-3" />
-                        <span>{getTemplateById(project.templateId).name}</span>
-                      </span>
-                    )}
+                  <div className="flex items-center gap-1.5 shrink-0">
                     <RoleBadge role={project.role} />
                     {project.role === "OWNER" && (
                       <button
@@ -416,9 +410,17 @@ export default function Home() {
 
                 {/* Card Title & Collaborators */}
                 <div className="mt-3.5">
-                  <h2 className="font-display text-xl font-medium text-[#191034] group-hover:text-[#7c3aed] transition-colors truncate">
-                    {project.title}
-                  </h2>
+                  <div className="flex items-center gap-2 min-w-0">
+                    <h2 className="font-display text-xl font-medium text-[#191034] group-hover:text-[#7c3aed] transition-colors truncate min-w-0">
+                      {project.title}
+                    </h2>
+                    {project.templateId && project.templateId !== "blank" && (
+                      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded border border-[#d5cfef] bg-[#f4f3fb] text-[10px] font-mono font-medium text-[#514969] whitespace-nowrap shrink-0">
+                        <TemplateIcon icon={getTemplateById(project.templateId).icon} className="h-3 w-3 shrink-0" />
+                        <span>{getTemplateById(project.templateId).name}</span>
+                      </span>
+                    )}
+                  </div>
                   <div className="mt-3 flex items-center justify-between">
                     <div className="flex items-center gap-1.5 font-sans text-xs text-[#686082]">
                       <Clock size={12} className="text-[#a39ac1]" />

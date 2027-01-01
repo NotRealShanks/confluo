@@ -1527,9 +1527,9 @@ function ProjectHeader({
   return (
     <>
       <header className="ide-header">
-        <Link to="/" className="ide-brand" aria-label="Back to project dashboard"><Braces size={18} /> <span className="ide-brand-text">Confluo</span></Link>
+        <Link to="/dashboard" className="ide-brand" aria-label="Back to project dashboard"><Braces size={18} /> <span className="ide-brand-text">Confluo</span></Link>
         <span className="ide-header-divider" />
-        <Link to="/" className="ide-back">Projects</Link>
+        <Link to="/dashboard" className="ide-back">Projects</Link>
         <ChevronDown size={14} className="ide-muted-icon" />
         <strong className="ide-project-name">{project.title}</strong>
         <div className="ide-header-spacer" />

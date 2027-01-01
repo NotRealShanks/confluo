@@ -230,22 +230,34 @@ public class UserSessionService {
         return new AuthResponse(newAccessToken, UserResponse.from(user));
     }
 
-    public void logout(String rawRefreshToken, String csrfCookie, String csrfHeader, HttpServletRequest request, HttpServletResponse response) {
+    public void logout(String rawRefreshToken, String csrfCookie, String csrfHeader, HttpServletRequest request, HttpServletResponse response, String fallbackUserId) {
+        boolean revokedByCookie = false;
         if (rawRefreshToken != null && !rawRefreshToken.isBlank()) {
             String[] parts = rawRefreshToken.split("\\.", 2);
             if (parts.length == 2) {
-                userSessionRepository.findBySelector(parts[0]).ifPresent(s -> {
+                var sessionOpt = userSessionRepository.findBySelector(parts[0]);
+                if (sessionOpt.isPresent()) {
+                    UserSession s = sessionOpt.get();
                     s.setStatus(SessionStatus.REVOKED);
                     s.setRevokedAt(Instant.now());
                     userSessionRepository.save(s);
-                });
+                    revokedByCookie = true;
+                }
             }
+        }
+        // Fallback when the refresh cookie is absent or stale (e.g. cross-site cookie restrictions)
+        if (!revokedByCookie && fallbackUserId != null && !fallbackUserId.isBlank()) {
+            revokeAllForUser(fallbackUserId);
         }
         clearCookies(response, request);
     }
 
+    public void logout(String rawRefreshToken, String csrfCookie, String csrfHeader, HttpServletRequest request, HttpServletResponse response) {
+        logout(rawRefreshToken, csrfCookie, csrfHeader, request, response, null);
+    }
+
     public void logout(String rawRefreshToken, String csrfCookie, String csrfHeader, HttpServletResponse response) {
-        logout(rawRefreshToken, csrfCookie, csrfHeader, null, response);
+        logout(rawRefreshToken, csrfCookie, csrfHeader, null, response, null);
     }
 
     public List<UserSessionResponse> listUserSessions(String userId, String rawRefreshToken) {

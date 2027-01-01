@@ -24,9 +24,11 @@ export function getRemoteDraft(
   projectId: string,
   fileId: string,
 ): Promise<RecoveryDraftDto | null> {
-  return apiFetch<RecoveryDraftDto>(
+  return apiFetch<RecoveryDraftDto | undefined>(
     `/api/recovery/drafts/projects/${projectId}/file?fileId=${encodeURIComponent(fileId)}`,
-  ).catch(() => null);
+  )
+    .then((draft) => draft ?? null)
+    .catch(() => null);
 }
 
 export function deleteRemoteDraft(projectId: string, fileId: string): Promise<void> {

@@ -88,7 +88,12 @@ public class AuthController {
             @RequestHeader(name = UserSessionService.CSRF_HEADER, required = false) String csrfHeader,
             HttpServletRequest httpRequest,
             HttpServletResponse httpResponse) {
-        userSessionService.logout(refreshTokenCookie, csrfCookie, csrfHeader, httpRequest, httpResponse);
+        String fallbackUserId = null;
+        String authHeader = httpRequest.getHeader(HttpHeaders.AUTHORIZATION);
+        if (authHeader != null && authHeader.startsWith("Bearer ")) {
+            fallbackUserId = jwtService.extractUserId(authHeader.substring(7));
+        }
+        userSessionService.logout(refreshTokenCookie, csrfCookie, csrfHeader, httpRequest, httpResponse, fallbackUserId);
         return ResponseEntity.noContent().build();
     }
 

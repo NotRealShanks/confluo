@@ -208,6 +208,53 @@ class UserSessionServiceTests {
         assertEquals(SessionStatus.ACTIVE, s2.getStatus());
     }
 
+    @Test
+    void logout_WithoutMatchingCookie_RevokesUsingFallbackUserId() {
+        UserSession activeSession = UserSession.builder()
+                .id("s-active")
+                .userId("user-1")
+                .selector("sel-active")
+                .createdAt(Instant.now())
+                .status(SessionStatus.ACTIVE)
+                .build();
+        userSessionRepository.save(activeSession);
+
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        MockHttpServletResponse response = new MockHttpServletResponse();
+
+        userSessionService.logout(null, null, null, request, response, "user-1");
+
+        assertEquals(SessionStatus.REVOKED, activeSession.getStatus());
+    }
+
+    @Test
+    void logout_WithMatchingCookie_RevokesOnlyMatchingSession() {
+        UserSession s1 = UserSession.builder()
+                .id("s-1")
+                .userId("user-1")
+                .selector("sel-1")
+                .createdAt(Instant.now())
+                .status(SessionStatus.ACTIVE)
+                .build();
+        UserSession s2 = UserSession.builder()
+                .id("s-2")
+                .userId("user-1")
+                .selector("sel-2")
+                .createdAt(Instant.now())
+                .status(SessionStatus.ACTIVE)
+                .build();
+        userSessionRepository.save(s1);
+        userSessionRepository.save(s2);
+
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        MockHttpServletResponse response = new MockHttpServletResponse();
+
+        userSessionService.logout("sel-1.verifier", null, null, request, response, "user-1");
+
+        assertEquals(SessionStatus.REVOKED, s1.getStatus());
+        assertEquals(SessionStatus.ACTIVE, s2.getStatus());
+    }
+
     // In-memory fake repository for UserSession
     static class FakeUserSessionRepository implements UserSessionRepository {
         final Map<String, UserSession> sessions = new HashMap<>();

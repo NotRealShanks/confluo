@@ -56,7 +56,7 @@ public class RecoveryDraftController {
         String userId = requireUser(authentication);
         return recoveryDraftService.getDraft(userId, projectId, fileId)
                 .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+                .orElse(ResponseEntity.noContent().build());
     }
 
     @DeleteMapping("/projects/{projectId}/file")

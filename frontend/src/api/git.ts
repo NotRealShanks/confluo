@@ -80,6 +80,7 @@ export function gitLog(projectId: string, limit = 20): Promise<GitCommitDto[]> {
 export function gitDiff(projectId: string, path: string, staged = false): Promise<string> {
   return apiFetch<string>(
     `/api/git/${projectId}/diff?path=${encodeURIComponent(path)}&staged=${staged}`,
+    { headers: { Accept: "text/plain" } },
   );
 }
 

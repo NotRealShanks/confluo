@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { AnimatePresence, motion } from "motion/react";
 import { useAuth } from "../auth/context";
@@ -16,12 +16,32 @@ export function LandingHeader() {
   const isAuthenticated = status === "authenticated";
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<string | null>(null);
+  const lockedSectionRef = useRef<string | null>(null);
+  const lockTimeoutRef = useRef<number | null>(null);
 
   const toggleMobileMenu = () => setMobileMenuOpen((prev) => !prev);
   const closeMobileMenu = () => setMobileMenuOpen(false);
 
+  const clearScrollSpyLock = () => {
+    lockedSectionRef.current = null;
+    if (lockTimeoutRef.current !== null) {
+      window.clearTimeout(lockTimeoutRef.current);
+      lockTimeoutRef.current = null;
+    }
+  };
+
+  const handleNavClick = (id: string, after?: () => void) =>
+    handleSmoothAnchorClick(id, () => {
+      clearScrollSpyLock();
+      lockedSectionRef.current = id;
+      setActiveSection(id);
+      lockTimeoutRef.current = window.setTimeout(clearScrollSpyLock, 900);
+      after?.();
+    });
+
   useEffect(() => {
     const updateActive = () => {
+      if (lockedSectionRef.current) return;
       const markerY = window.scrollY + 140;
       let current: string | null = null;
       let bestTop = -Infinity;
@@ -39,12 +59,19 @@ export function LandingHeader() {
       setActiveSection(current);
     };
 
+    const onManualScroll = () => clearScrollSpyLock();
+
     updateActive();
     window.addEventListener("scroll", updateActive, { passive: true });
     window.addEventListener("resize", updateActive, { passive: true });
+    window.addEventListener("wheel", onManualScroll, { passive: true });
+    window.addEventListener("touchstart", onManualScroll, { passive: true });
     return () => {
+      clearScrollSpyLock();
       window.removeEventListener("scroll", updateActive);
       window.removeEventListener("resize", updateActive);
+      window.removeEventListener("wheel", onManualScroll);
+      window.removeEventListener("touchstart", onManualScroll);
     };
   }, []);
 
@@ -72,7 +99,7 @@ export function LandingHeader() {
               <a
                 key={item.id}
                 href={`#${item.id}`}
-                onClick={handleSmoothAnchorClick(item.id, () => setActiveSection(item.id))}
+                onClick={handleNavClick(item.id)}
                 className={`relative py-1 transition-colors duration-200 hover:text-[#7c3aed] ${
                   isActive ? "text-[#7c3aed]" : ""
                 }`}
@@ -81,7 +108,7 @@ export function LandingHeader() {
                 {isActive && (
                   <motion.span
                     layoutId="header-nav-underline"
-                    transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                    transition={{ type: "spring", stiffness: 520, damping: 36 }}
                     className="absolute left-0 right-0 -bottom-0.5 h-[2px] rounded-full bg-[#7c3aed]"
                   />
                 )}
@@ -160,10 +187,7 @@ export function LandingHeader() {
                   <a
                     key={item.id}
                     href={`#${item.id}`}
-                    onClick={handleSmoothAnchorClick(item.id, () => {
-                      setActiveSection(item.id);
-                      closeMobileMenu();
-                    })}
+                    onClick={handleNavClick(item.id, closeMobileMenu)}
                     className={`transition-colors hover:text-[#7c3aed] ${
                       activeSection === item.id ? "text-[#7c3aed] font-semibold" : ""
                     }`}
