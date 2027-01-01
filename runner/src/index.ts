@@ -5,7 +5,8 @@ import dotenv from "dotenv";
 import express, { type Request, type Response, type NextFunction } from "express";
 import { Sandbox } from "e2b";
 
-dotenv.config({ path: path.resolve(import.meta.dirname, "../.env") });
+const currentDir = path.dirname(fileURLToPath(import.meta.url));
+dotenv.config({ path: path.resolve(currentDir, "../.env") });
 
 export const LIMITS = {
   MAX_FILES: 100,
@@ -493,7 +494,7 @@ const PORT = Number(process.env.PORT) || 4000;
 const HOST = process.env.HOST || "0.0.0.0";
 const isMain = process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1]);
 
-if (isMain && process.env.NODE_ENV !== "test") {
+if (isMain && !process.env.VERCEL && process.env.NODE_ENV !== "test") {
   try {
     validateStartupConfig();
   } catch (err: any) {
@@ -505,3 +506,5 @@ if (isMain && process.env.NODE_ENV !== "test") {
     console.log(`Confluo E2B Runner listening on http://${HOST}:${PORT}`);
   });
 }
+
+export default app;
