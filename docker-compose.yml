@@ -37,7 +37,7 @@ services:
     environment:
       - PORT=4000
       - E2B_API_KEY=${E2B_API_KEY}
-      - RUNNER_AUTH_TOKEN=${APP_EXECUTION_SERVICE_TOKEN}
+      - RUNNER_TOKEN=${APP_EXECUTION_SERVICE_TOKEN}
 
 volumes:
   git-data:

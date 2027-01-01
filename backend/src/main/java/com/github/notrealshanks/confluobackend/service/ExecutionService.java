@@ -141,7 +141,8 @@ public class ExecutionService {
             return restClientOverride;
         }
         SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
-        requestFactory.setConnectTimeout(Duration.ofSeconds(3));
+        // Allow headroom for scale-to-zero runner wakeups through Fly Proxy
+        requestFactory.setConnectTimeout(Duration.ofSeconds(10));
         requestFactory.setReadTimeout(Duration.ofSeconds(40));
 
         return RestClient.builder()

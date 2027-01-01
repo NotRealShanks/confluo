@@ -48,7 +48,7 @@ public class SecurityConfig {
                 // Default with no login mechanism is 403; return 401 for missing credentials
                 .exceptionHandling(e -> e.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/auth/**", "/api/share-links/exchange", "/error").permitAll()
+                        .requestMatchers("/health", "/api/auth/**", "/api/share-links/exchange", "/error").permitAll()
                         .anyRequest().authenticated())
                 .oauth2Login(oauth -> oauth
                         .authorizationEndpoint(authz -> authz

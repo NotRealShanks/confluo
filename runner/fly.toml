@@ -1,0 +1,33 @@
+# Fly.io configuration for Confluo E2B Execution Runner
+# Deploy from ./runner using: flyctl deploy
+# Replace `app` with your own globally unique Fly.io app name if taken.
+# Use the same `primary_region` as your backend (e.g. "bom", "sin", "iad").
+#
+# IMPORTANT: Point backend APP_EXECUTION_SERVICE_URL to `https://<your-runner-app>.fly.dev`
+# (NOT `.internal:4000`), because only requests through Fly Proxy auto-start stopped Machines.
+
+app = "confluo-runner"
+primary_region = "bom"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  NODE_ENV = "production"
+  PORT = "4000"
+  HOST = "0.0.0.0"
+
+[http_service]
+  internal_port = 4000
+  force_https = true
+  # Scale to zero when idle (~$0/mo compute); wakes on demand via Fly Proxy in ~1-2s
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+  processes = ["app"]
+
+# No periodic [[http_service.checks]] here so health polling does not prevent auto-stop.
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "256mb"
