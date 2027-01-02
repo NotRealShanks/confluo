@@ -6,7 +6,7 @@ const STEPS = [
     step: "01",
     title: "Create & Invite",
     description:
-      "Launch a project from a language template or scratch. Share an instant cryptographic guest link or invite teammates by email.",
+      "Pick a template or start from scratch. Send a guest link or invite teammates by email.",
     icon: Share2,
     badge: "Instant Setup",
   },
@@ -14,15 +14,15 @@ const STEPS = [
     step: "02",
     title: "Code in Sync",
     description:
-      "Multiplayer editing powered by Yjs CRDT and Liveblocks. Watch cursors move, selections highlight, and lines update with zero merge conflicts.",
+      "See who’s typing, follow a teammate’s cursor and leave feedback on a specific line.",
     icon: Users,
-    badge: "Sub-ms Latency",
+    badge: "Real-time editing",
   },
   {
     step: "03",
     title: "Execute in Cloud",
     description:
-      "Click Run to compile and run multi-language code inside isolated E2B hardware micro-VMs. Live stdout and stderr stream directly into your browser.",
+      "Click Run to execute your code in a cloud sandbox. See the output and errors right beside your editor.",
     icon: Terminal,
     badge: "Hardware Isolation",
   },

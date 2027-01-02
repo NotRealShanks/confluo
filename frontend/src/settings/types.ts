@@ -13,6 +13,7 @@ export type ReducedMotionPreference = "system" | "reduce" | "no-preference";
 
 export interface IdeSettings {
   // Appearance
+  siteTheme: ResolvedTheme;
   theme: ThemePreference;
   editorTheme: EditorThemeId;
 
@@ -56,6 +57,7 @@ export const FONT_FAMILY_PRESETS = [
 ];
 
 export const DEFAULT_SETTINGS: IdeSettings = {
+  siteTheme: "light",
   theme: "dark",
   editorTheme: "vs-dark",
   fontSize: 14,
@@ -162,6 +164,7 @@ export function validateSettings(raw: unknown): IdeSettings {
       : DEFAULT_SETTINGS.editorTheme;
 
   return {
+    siteTheme: obj.siteTheme === "dark" ? "dark" : "light",
     theme,
     editorTheme,
     fontSize,
@@ -177,4 +180,3 @@ export function validateSettings(raw: unknown): IdeSettings {
     reducedMotion,
   };
 }
-

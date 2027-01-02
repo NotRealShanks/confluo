@@ -125,12 +125,13 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (typeof document === "undefined") return;
     const root = document.documentElement;
+    root.setAttribute("data-site", settings.siteTheme);
     root.setAttribute("data-theme", resolvedTheme);
     root.setAttribute("data-editor-theme", settings.editorTheme);
     root.classList.toggle("theme-dark", resolvedTheme === "dark");
     root.classList.toggle("theme-light", resolvedTheme === "light");
     root.setAttribute("data-reduced-motion", resolvedReducedMotion ? "true" : "false");
-  }, [resolvedTheme, resolvedReducedMotion, settings.editorTheme]);
+  }, [resolvedTheme, resolvedReducedMotion, settings.editorTheme, settings.siteTheme]);
 
   // Persist settings to localStorage
   const persistSettings = useCallback((next: IdeSettings) => {

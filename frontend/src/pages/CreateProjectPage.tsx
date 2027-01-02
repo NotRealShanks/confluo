@@ -55,6 +55,8 @@ export default function CreateProjectPage() {
     initialTemplateId === "react-ts" ? "my-react-app" : `my-${initialTemplateId}-project`
   );
 
+  const [customTitle, setCustomTitle] = useState(false);
+
   // Node/Express specific config
   const [moduleType, setModuleType] = useState("module");
   const [port, setPort] = useState("3000");
@@ -78,6 +80,8 @@ export default function CreateProjectPage() {
     } else {
       setSelectedDeps([]);
     }
+    if (customTitle && title.trim()) return;
+    setCustomTitle(false);
     // Set appropriate default title
     if (id.includes("react")) {
       setTitle("my-react-app");
@@ -203,17 +207,17 @@ export default function CreateProjectPage() {
         </Link>
         <div className="flex items-center gap-2 font-mono text-xs text-[#847ba0]">
           <Sparkles size={13} className="text-[#7c3aed]" />
-          <span>Project Initializer Studio</span>
+          <span>Templates</span>
         </div>
       </div>
 
       {/* Page Title */}
       <div className="mt-6 mb-8">
         <h1 className="font-display text-3xl sm:text-4xl font-medium tracking-[-0.025em] text-[#191034]">
-          Create New Project Workspace
+          Create a workspace
         </h1>
         <p className="mt-1.5 text-sm text-[#686082]">
-          Configure project metadata, build tool settings, and select starter dependencies.
+          Choose a template and name your project. You can invite teammates from the editor.
         </p>
       </div>
 
@@ -265,7 +269,7 @@ export default function CreateProjectPage() {
               <Search size={13} className="absolute left-2.5 top-2.5 text-[#847ba0]" />
               <input
                 type="text"
-                placeholder="Search frameworks..."
+                aria-label="Search templates" placeholder="Search templates…"
                 value={templateSearch}
                 onChange={(e) => setTemplateSearch(e.target.value)}
                 className="w-full rounded-xl border border-[#d5cfef] bg-[#f9f8fd] pl-8 pr-3 py-1.5 font-mono text-xs text-[#191034] placeholder-[#847ba0] focus:border-[#7c3aed] focus:bg-white focus:ring-2 focus:ring-[#7c3aed]/15 focus:outline-none transition-colors"
@@ -273,13 +277,18 @@ export default function CreateProjectPage() {
             </div>
 
             {/* Templates List */}
-            <div className="mt-3.5 space-y-2 max-h-[580px] overflow-y-auto pr-1">
+            <div className="mt-3.5 space-y-2 max-h-[300px] lg:max-h-[580px] overflow-y-auto pr-1">
+              {!filteredTemplates.length && <p role="status" className="p-3 text-sm text-text-secondary">
+                No matching templates. <button type="button" className="text-accent-indigo underline"
+                  onClick={() => { setTemplateSearch(""); setSelectedCategory("all"); }}>Show all templates</button>
+              </p>}
               {filteredTemplates.map((t) => {
                 const isSelected = t.id === selectedTemplateId;
                 return (
                   <button
                     key={t.id}
                     type="button"
+                    aria-pressed={isSelected}
                     onClick={() => handleSelectTemplate(t.id)}
                     className={`w-full text-left rounded-xl p-3 border transition-all flex items-start gap-3 cursor-pointer ${
                       isSelected
@@ -351,17 +360,25 @@ export default function CreateProjectPage() {
               </span>
             </div>
 
+            {template.files.length > 0 && <details key={template.id} className="mt-4 text-sm">
+              <summary className="cursor-pointer text-accent-indigo">Preview starter files ({template.files.length})</summary>
+              {template.files.map(file => <details key={file.path} className="mt-2 rounded-xl bg-surface-lavender p-3">
+                <summary className="cursor-pointer font-mono text-xs break-all">{file.path}</summary>
+                <pre className="mt-2 max-h-48 overflow-auto rounded-lg bg-[#191034] p-3 text-xs text-white">{file.content}</pre>
+              </details>)}
+            </details>}
             {/* General Project Settings */}
             <div className="mt-5 space-y-4">
               <div>
-                <label className="block font-mono text-xs font-semibold text-[#191034] mb-1.5">
+                <label htmlFor="workspace-title" className="block font-mono text-xs font-semibold text-[#191034] mb-1.5">
                   Project Workspace Title *
                 </label>
                 <input
                   type="text"
                   required
+                  id="workspace-title"
                   value={title}
-                  onChange={(e) => setTitle(e.target.value)}
+                  onChange={(e) => { setCustomTitle(true); setTitle(e.target.value); }}
                   placeholder="e.g. my-awesome-app"
                   className="w-full rounded-xl border border-[#d5cfef] bg-white px-3.5 py-2.5 font-mono text-xs text-[#191034] placeholder-[#847ba0] focus:border-[#7c3aed] focus:ring-2 focus:ring-[#7c3aed]/20 focus:outline-none transition-colors"
                 />
@@ -488,6 +505,15 @@ export default function CreateProjectPage() {
                         return (
                           <div
                             key={dep.id}
+                            tabIndex={0}
+                            role="checkbox"
+                            aria-checked={isChecked}
+                            onKeyDown={event => {
+                              if (event.key === " " || event.key === "Enter") {
+                                event.preventDefault();
+                                toggleDependency(dep.id);
+                              }
+                            }}
                             onClick={() => toggleDependency(dep.id)}
                             className={`rounded-xl border p-3 cursor-pointer transition-all flex items-start gap-2.5 select-none ${
                               isChecked

@@ -1,3 +1,4 @@
+import { ThemeToggle } from "./ThemeToggle";
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { Terminal, ArrowLeft, CheckCircle2, ShieldCheck, Zap } from "lucide-react";
@@ -40,6 +41,7 @@ export default function AuthLayout({
                 </span>
               </Link>
 
+              <ThemeToggle />
               <Link
                 to="/"
                 className="confluo-press group inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 font-sans text-xs font-medium text-[#686082] hover:bg-[#f4f3fb] hover:text-[#7c3aed]"

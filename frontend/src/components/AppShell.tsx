@@ -1,3 +1,6 @@
+import { useDialogFocus } from "./useDialogFocus";
+import { ThemeToggle } from "./ThemeToggle";
+import type { Project } from "../api/types";
 import { Component, Suspense, useEffect, useMemo, useState, type ErrorInfo, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router";
 import { AnimatePresence, motion } from "motion/react";
@@ -81,9 +84,11 @@ const QUICK_COMMANDS = [
 
 export default function AppShell({
   children,
+  projects = [],
   wide = false,
 }: {
   children: ReactNode;
+  projects?: Project[];
   wide?: boolean;
 }) {
   const { user } = useAuth();
@@ -92,12 +97,15 @@ export default function AppShell({
   const width = wide ? "max-w-7xl" : "max-w-5xl";
 
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const palette = useDialogFocus(paletteOpen);
   const [paletteQuery, setPaletteQuery] = useState("");
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        if (document.querySelector('[aria-modal="true"]') && !palette.current) return;
         e.preventDefault();
+        setPaletteQuery("");
         setPaletteOpen((prev) => !prev);
       } else if (e.key === "Escape") {
         setPaletteOpen(false);
@@ -105,16 +113,22 @@ export default function AppShell({
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
+  }, [palette]);
 
   const filteredCommands = useMemo(() => {
     const q = paletteQuery.trim().toLowerCase();
-    if (!q) return QUICK_COMMANDS;
-    return QUICK_COMMANDS.filter(
+    const commands = projects.map(project => ({
+      id: "project-" + project.id,
+      label: project.title,
+      hint: "Open workspace",
+      to: "/projects/" + project.id,
+      icon: FolderCode,
+    }));
+    return [...QUICK_COMMANDS, ...commands].filter(
       (cmd) =>
         cmd.label.toLowerCase().includes(q) || cmd.hint.toLowerCase().includes(q)
     );
-  }, [paletteQuery]);
+  }, [paletteQuery, projects]);
 
   return (
     <div className="min-h-screen bg-[#f9f8fd] text-[#191034] selection:bg-[#7c3aed] selection:text-white">
@@ -132,7 +146,7 @@ export default function AppShell({
               </span>
             </Link>
 
-            <nav className="hidden sm:flex items-center gap-4 font-sans text-sm text-[#686082]">
+            <nav className="hidden lg:flex items-center gap-4 font-sans text-sm text-[#686082]">
               <Link to="/dashboard" className="confluo-press text-[#191034] font-semibold hover:text-[#7c3aed]">
                 Workspaces
               </Link>
@@ -142,7 +156,7 @@ export default function AppShell({
             </nav>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-1 sm:gap-3">
             <button
               type="button"
               onClick={() => {
@@ -155,14 +169,11 @@ export default function AppShell({
               <Search size={13} className="text-[#7c3aed]" />
               <span className="hidden sm:inline">Quick Jump</span>
               <kbd className="hidden sm:inline-block rounded border border-[#d5cfef] bg-[#f4f3fb] px-1.5 py-0.2 font-mono text-[10px] text-[#686082]">
-                ⌘K
+                {navigator.platform.includes("Mac") ? "⌘K" : "Ctrl K"}
               </kbd>
             </button>
 
-            <div className="hidden md:flex items-center gap-2 rounded-full border border-[#d1fae5] bg-[#ecfdf5] px-2.5 py-0.5 font-mono text-[11px] text-[#059669]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#10b981] animate-pulse" />
-              <span>Liveblocks • E2B Online</span>
-            </div>
+            <ThemeToggle />
             {user && (
               <InboxErrorBoundary>
                 <LiveblocksProvider authEndpoint={userAuthEndpoint}>
@@ -192,6 +203,7 @@ export default function AppShell({
             onClick={() => setPaletteOpen(false)}
           >
             <motion.div
+              ref={palette} aria-modal="true"
               role="dialog"
               aria-label="Command palette"
               initial={{ opacity: 0, y: -12, scale: 0.97 }}
@@ -205,9 +217,19 @@ export default function AppShell({
               <Search size={15} className="text-[#7c3aed]" />
               <input
                 type="text"
-                autoFocus
                 placeholder="Type a command or destination…"
                 value={paletteQuery}
+                aria-label="Search commands and projects"
+                onKeyDown={event => {
+                  if (event.key === "Enter" && filteredCommands[0]) {
+                    setPaletteOpen(false);
+                    navigate(filteredCommands[0].to);
+                  }
+                  if (event.key === "ArrowDown") {
+                    event.preventDefault();
+                    event.currentTarget.closest('[role="dialog"]')?.querySelector<HTMLButtonElement>("[data-command]")?.focus();
+                  }
+                }}
                 onChange={(e) => setPaletteQuery(e.target.value)}
                 className="w-full bg-transparent font-sans text-sm text-[#191034] placeholder-[#a39ac1] focus:outline-none"
               />
@@ -232,6 +254,14 @@ export default function AppShell({
                   return (
                     <button
                       key={cmd.id}
+                      data-command
+                      onKeyDown={event => {
+                        if (!["ArrowDown", "ArrowUp"].includes(event.key)) return;
+                        event.preventDefault();
+                        const next = event.key === "ArrowDown" ? event.currentTarget.nextElementSibling : event.currentTarget.previousElementSibling;
+                        if (next instanceof HTMLElement) next.focus();
+                        else event.currentTarget.closest('[role="dialog"]')?.querySelector("input")?.focus();
+                      }}
                       type="button"
                       onClick={() => {
                         setPaletteOpen(false);
@@ -244,7 +274,7 @@ export default function AppShell({
                           <Icon size={14} />
                         </span>
                         <div>
-                          <div className="font-sans text-sm font-medium text-[#191034]">
+                          <div className="font-sans text-sm font-medium text-[#191034] break-all">
                             {cmd.label}
                           </div>
                           <div className="font-sans text-xs text-[#686082]">

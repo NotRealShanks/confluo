@@ -96,10 +96,7 @@ export function CtaFooterSection() {
 
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-[#847ba0]">
           <span>© {new Date().getFullYear()} Confluo. All rights reserved.</span>
-          <div className="flex items-center gap-1.5 text-[#514969]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#10b981] animate-pulse" />
-            <span>All systems operational</span>
-          </div>
+          <a href="#demo">Back to interactive demo ↑</a>
         </div>
       </div>
     </footer>

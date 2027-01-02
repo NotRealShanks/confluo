@@ -206,6 +206,45 @@ describe("Dashboard & Navigation (Stage 4)", () => {
     });
   });
 
+  it("keeps stars, pins and view preferences across dashboard visits", () => {
+    vi.spyOn(hooks, "useProjects").mockReturnValue({
+      state: { status: "ready", data: mockProjects },
+      reload: vi.fn(), addProject: vi.fn(), removeProject: vi.fn(),
+    });
+    const dashboard = <MemoryRouter><AuthContext.Provider value={mockAuthValue}>
+      <Home />
+    </AuthContext.Provider></MemoryRouter>;
+    const { unmount } = render(dashboard);
+    const click = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
+    click("Pin compiler-frontend-llvm");
+    click("Star kernel-ebpf-tracer");
+    click("List view");
+    unmount();
+    render(dashboard);
+    expect(screen.getAllByRole("article")[0].textContent).toContain("compiler-frontend-llvm");
+    expect(screen.getByRole("button", { name: "List view" }).getAttribute("aria-pressed")).toBe("true");
+    click("Starred");
+    expect(screen.getAllByRole("article")).toHaveLength(1);
+    expect(screen.getByRole("link", { name: "kernel-ebpf-tracer" }).getAttribute("href")).toBe("/projects/proj-3");
+    localStorage.removeItem("confluo:dashboard:user-42");
+  });
+
+  it("supports searching and focusing a project with the keyboard in Quick Jump", () => {
+    vi.spyOn(hooks, "useProjects").mockReturnValue({
+      state: { status: "ready", data: mockProjects },
+      reload: vi.fn(), addProject: vi.fn(), removeProject: vi.fn(),
+    });
+    render(<MemoryRouter><AuthContext.Provider value={mockAuthValue}>
+      <Home />
+    </AuthContext.Provider></MemoryRouter>);
+    fireEvent.keyDown(window, { key: "k", ctrlKey: true });
+    const search = screen.getByLabelText("Search commands and projects");
+    expect(document.activeElement).toBe(search);
+    fireEvent.change(search, { target: { value: "llvm" } });
+    fireEvent.keyDown(search, { key: "ArrowDown" });
+    expect(document.activeElement?.textContent).toContain("compiler-frontend-llvm");
+  });
+
   it("renders 404 NotFoundPage with navigation actions", () => {
     render(
       <MemoryRouter>

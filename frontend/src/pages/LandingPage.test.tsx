@@ -139,8 +139,8 @@ describe("Public LandingPage Component & Modern Experience", () => {
     expect(screen.getByText(/Granular Roles & Guest Links/i)).toBeDefined();
 
     // Tech strip
-    expect(screen.getByText(/CRDT Latency/i)).toBeDefined();
-    expect(screen.getByText(/< 5ms/i)).toBeDefined();
+    expect(screen.getByText(/^Live editing$/i)).toBeDefined();
+    expect(screen.getByText(/Yjs \+ Liveblocks/i)).toBeDefined();
     expect(screen.getByText(/Languages Supported/i)).toBeDefined();
 
     // Final CTA
@@ -195,6 +195,10 @@ describe("Public LandingPage Component & Modern Experience", () => {
     fireEvent.click(screen.getByTitle(/Toggle inline code review comment/i));
     expect(screen.getByText(/quorum settles under 5ms/i)).toBeDefined();
 
+    fireEvent.click(screen.getByRole("button", { name: "Resolve comment" }));
+    expect(screen.getByRole("button", { name: "Reopen comment" })).toBeDefined();
+    expect(screen.getByText(/Simulated demo/i)).toBeDefined();
+
     // Trigger simulated E2B sandbox run
     fireEvent.click(screen.getByRole("button", { name: /^Run$/i }));
     expect(screen.getByText(/E2B Cloud Sandbox Terminal/i)).toBeDefined();
@@ -235,7 +239,7 @@ describe("Public LandingPage Component & Modern Experience", () => {
 
     await waitFor(
       () => {
-        expect(container.querySelector("h1")?.textContent).toContain("Without merge conflicts.");
+        expect(container.querySelector("h1")?.textContent).toContain("On the same page.");
       },
       { timeout: 2500 },
     );

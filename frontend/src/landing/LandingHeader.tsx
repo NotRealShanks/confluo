@@ -1,3 +1,4 @@
+import { ThemeToggle } from "../components/ThemeToggle";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { AnimatePresence, motion } from "motion/react";
@@ -92,14 +93,14 @@ export function LandingHeader() {
         </div>
 
         {/* Desktop Navigation Links with Sliding Active Underline */}
-        <nav className="hidden md:flex items-center gap-8 text-[14px] font-medium text-[#514969]">
+        <nav className="hidden md:flex items-center gap-4 lg:gap-8 text-[14px] font-medium text-[#514969]">
           {NAV_ITEMS.map((item) => {
             const isActive = activeSection === item.id;
             return (
               <a
                 key={item.id}
                 href={`#${item.id}`}
-                onClick={handleNavClick(item.id)}
+                onClick={event => handleNavClick(item.id)(event)}
                 className={`relative py-1 transition-colors duration-200 hover:text-[#7c3aed] ${
                   isActive ? "text-[#7c3aed]" : ""
                 }`}
@@ -118,13 +119,15 @@ export function LandingHeader() {
         </nav>
 
         {/* Actions (Desktop) */}
-        <div className="hidden sm:flex items-center gap-2.5">
+        <div className="flex items-center gap-2 ml-auto md:ml-0 mr-2 md:mr-0">
+          <ThemeToggle />
+        <div className="hidden md:flex items-center gap-2.5">
           {isAuthenticated ? (
             <Link
               to="/dashboard"
               className="confluo-press group inline-flex items-center gap-2 rounded-lg bg-[#7c3aed] text-white px-4 py-2 font-sans text-sm font-medium hover:bg-[#6d28d9] shadow-[0_1px_2px_rgba(25,16,52,0.12),0_4px_12px_rgba(124,58,237,0.2)]"
             >
-              <span>{user?.name ? `Dashboard (${user.name})` : "Open Dashboard"}</span>
+              <span className="max-w-44 truncate">{user?.name ? `Dashboard (${user.name})` : "Open Dashboard"}</span>
               <ArrowRight size={14} className="transition-transform duration-200 group-hover:translate-x-0.5" />
             </Link>
           ) : (
@@ -146,6 +149,7 @@ export function LandingHeader() {
           )}
         </div>
 
+        </div>
         {/* Mobile Hamburger Button */}
         <div className="flex md:hidden">
           <button
@@ -187,7 +191,7 @@ export function LandingHeader() {
                   <a
                     key={item.id}
                     href={`#${item.id}`}
-                    onClick={handleNavClick(item.id, closeMobileMenu)}
+                    onClick={event => handleNavClick(item.id, closeMobileMenu)(event)}
                     className={`transition-colors hover:text-[#7c3aed] ${
                       activeSection === item.id ? "text-[#7c3aed] font-semibold" : ""
                     }`}

@@ -1,25 +1,26 @@
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { Route, Routes, useLocation } from "react-router";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import RequireAuth from "./components/RequireAuth";
 import { PageTransition } from "./components/PageTransition";
-import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
 import EmailVerificationNotice from "./pages/EmailVerificationNotice";
 import OAuthCallback from "./pages/OAuthCallback";
-import ProjectPage from "./pages/ProjectPage";
-import CreateProjectPage from "./pages/CreateProjectPage";
-import GuestProjectPage from "./pages/GuestProjectPage";
-import ProfilePage from "./pages/ProfilePage";
-import ProfileSettingsPage from "./pages/ProfileSettingsPage";
 import LandingPage from "./pages/LandingPage";
 import { useAuth } from "./auth/context";
 import { smoothScrollToSection } from "./utils/smoothScroll";
 
 import NotFoundPage from "./pages/NotFoundPage";
+
+const Home = lazy(() => import("./pages/Home"));
+const ProjectPage = lazy(() => import("./pages/ProjectPage"));
+const GuestProjectPage = lazy(() => import("./pages/GuestProjectPage"));
+const CreateProjectPage = lazy(() => import("./pages/CreateProjectPage"));
+const ProfilePage = lazy(() => import("./pages/ProfilePage"));
+const ProfileSettingsPage = lazy(() => import("./pages/ProfileSettingsPage"));
 
 function RootEntry() {
   const { status } = useAuth();
@@ -73,6 +74,10 @@ export default function App() {
         />
       )}
 
+      <div className={/^\/(projects\/(?!new$)|share\/)/.test(location.pathname) ? "" : "site"}>
+      <Suspense fallback={<div role="status" className="grid min-h-screen place-items-center bg-surface-secondary text-text-secondary">
+        Loading Confluo…
+      </div>}>
       <AnimatePresence mode="wait" initial={false} onExitComplete={handleExitComplete}>
         <Routes location={location} key={location.pathname}>
           <Route
@@ -199,7 +204,8 @@ export default function App() {
           />
         </Routes>
       </AnimatePresence>
+      </Suspense>
+      </div>
     </MotionConfig>
   );
 }
-
