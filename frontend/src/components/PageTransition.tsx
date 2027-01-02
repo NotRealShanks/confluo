@@ -29,7 +29,7 @@ export function PageTransition({
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: -12, scale: 0.994 }}
       transition={{ duration: 0.3, ease: PAGE_EASE }}
-      className="will-change-[opacity,transform]"
+      style={{ willChange: "auto" }}
     >
       {children}
     </motion.div>

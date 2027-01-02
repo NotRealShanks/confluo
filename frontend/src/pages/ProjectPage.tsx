@@ -1,4 +1,6 @@
-import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
+import { AuthContext } from "../auth/context";
+import { recordOpen, recordTyping } from "../projects/personal";
+import { useContext, useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { Link, useParams, useNavigate } from "react-router";
 import * as Y from "yjs";
 import { getYjsProviderForRoom } from "@liveblocks/yjs";
@@ -556,6 +558,22 @@ export function CollaborativeWorkspace({
     updateMyPresence({ activeFileId: selectedFileId });
   }, [selectedFileId, updateMyPresence]);
   const [activeEditor, setActiveEditor] = useState<editor.IStandaloneCodeEditor | null>(null);
+  const account = useContext(AuthContext)?.user?.id;
+  const lastMinute = useRef(-1);
+  useEffect(() => {
+    const node = activeEditor?.getDomNode?.();
+    if (!account || isGuest || projectRole === "VIEWER" || !node) return;
+    const countInput = () => {
+      const minute = Math.floor(Date.now() / 60000);
+      if (minute !== lastMinute.current) {
+        lastMinute.current = minute;
+        recordTyping(account);
+      }
+    };
+    node.addEventListener("input", countInput);
+    return () => node.removeEventListener("input", countInput);
+  }, [account, activeEditor, isGuest, projectRole]);
+
   const { handlePointerMove, handlePointerLeave } = useLiveCursorTracker({
     fileId: selectedFileId,
     editorInstance: activeEditor,
@@ -1658,6 +1676,10 @@ function ProjectLoadedView({
   focusComment: { fileId: string; lineNumber: number } | null;
   setFocusComment: (val: { fileId: string; lineNumber: number } | null) => void;
 }) {
+  const userId = useContext(AuthContext)?.user?.id;
+  useEffect(() => {
+    if (userId) recordOpen(userId, initialProject.id);
+  }, [userId, initialProject.id]);
   const [currentRole, setCurrentRole] = useState(initialProject.role);
   const project = { ...initialProject, role: currentRole };
 

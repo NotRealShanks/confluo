@@ -4,26 +4,26 @@ import { motion } from "motion/react";
 const STATS = [
   {
     icon: Zap,
-    label: "CRDT Latency",
-    value: "< 5ms",
-    detail: "Sub-millisecond state convergence with Liveblocks Yjs mesh",
+    label: "Live editing",
+    value: "Yjs + Liveblocks",
+    detail: "Shared edits and cursors across your team",
   },
   {
     icon: Terminal,
     label: "Languages Supported",
-    value: "10+ Runtimes",
+    value: "Cloud runtimes",
     detail: "Python, C++, Rust, Go, TypeScript, Java, and shell scripts",
   },
   {
     icon: Shield,
     label: "Cloud Sandboxes",
     value: "E2B Micro-VMs",
-    detail: "Hardware-isolated compute environments with zero host exposure",
+    detail: "Run code in an isolated cloud environment",
   },
   {
     icon: Lock,
     label: "Session Security",
-    value: "Zero Storage Leak",
+    value: "Session controls",
     detail: "Memory-only access tokens & HttpOnly refresh protection",
   },
 ];
@@ -66,4 +66,3 @@ export function TechStripSection() {
     </section>
   );
 }
-

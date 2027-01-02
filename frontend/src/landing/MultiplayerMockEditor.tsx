@@ -1,12 +1,12 @@
 import { useState, useEffect, useRef, type KeyboardEvent } from "react";
-import { Play, Sparkles, MessageSquare, Terminal, CheckCircle2, Globe, RotateCcw, Bot } from "lucide-react";
+import { Maximize2, Minimize2, Play, Sparkles, MessageSquare, Terminal, CheckCircle2, Globe, RotateCcw, Bot } from "lucide-react";
 import { useVesperRevert, type TextHighlightRange, type VesperPhase } from "./useVesperRevert";
 
 type DemoFileKey = "consensus.ts" | "server.py" | "index.html";
 
 const CODE_LINE_6_TARGET = "  return Promise.all(nodes.map(n => n.syncState()));";
 const PYTHON_LINE_6_TARGET = 'async def healthcheck(): return { "sandbox": "ready", "latency_ms": 1.8 }';
-const ALEX_COMMENT_TARGET = "  // Alex: Verified with E2B cloud sandbox (3ms latency)";
+const ALEX_COMMENT_TARGET = "  // Alex: Verified with E2B cloud sandbox (demo result)";
 
 const FILE_RUN_OUTPUTS: Record<DemoFileKey, string[]> = {
   "consensus.ts": [
@@ -134,6 +134,20 @@ export function MultiplayerMockEditor() {
   const [activeFile, setActiveFile] = useState<DemoFileKey>("consensus.ts");
   const [typedElena, setTypedElena] = useState("");
   const [typedAlex, setTypedAlex] = useState("");
+  const demo = useRef<HTMLDialogElement>(null);
+  const terminal = useRef<HTMLDivElement>(null);
+  const [expanded, setExpanded] = useState(false);
+  const [resolved, setResolved] = useState(false);
+
+  function toggleDemo() {
+    const panel = demo.current;
+    if (!panel) return;
+    panel.close();
+    if (expanded) panel.show();
+    else panel.showModal();
+    setExpanded(!expanded);
+  }
+
   const [showComment, setShowComment] = useState(false);
   const [terminalOpen, setTerminalOpen] = useState(false);
   const [isRunning, setIsRunning] = useState(false);
@@ -215,6 +229,19 @@ export function MultiplayerMockEditor() {
     };
   }, []);
 
+  useEffect(() => {
+    if (terminalOpen) terminal.current?.scrollIntoView?.({ block: "nearest" });
+  }, [terminalOpen, isRunning]);
+
+  function switchFile(file: DemoFileKey) {
+    if (activeFile === file) return;
+    runTimersRef.current.forEach(clearTimeout);
+    setTerminalOpen(false);
+    setIsRunning(false);
+    setEditingFileLine(null);
+    setActiveFile(file);
+  }
+
   const handleRunSandbox = () => {
     runTimersRef.current.forEach(clearTimeout);
     runTimersRef.current = [];
@@ -234,12 +261,28 @@ export function MultiplayerMockEditor() {
   };
 
   return (
-    <div className="relative mx-auto w-full max-w-4xl rounded-2xl border border-[#2d2152] bg-[#191034] shadow-[0_28px_70px_-20px_rgba(25,16,52,0.42),0_0_0_1px_rgba(124,58,237,0.12)] overflow-hidden transition-all duration-300">
+    <dialog open ref={demo} aria-label="Interactive coding demo" className="demo-panel"
+      onCancel={event => { event.preventDefault(); if (expanded) toggleDemo(); }}>
+    <div className="demo-guide">
+      <span>Simulated demo</span>
+      <button type="button" onClick={() => {
+        switchFile("consensus.ts");
+        setEditingFileLine("consensus.ts");
+      }}>1 · Edit line 6</button>
+      <button type="button" onClick={() => {
+        switchFile("consensus.ts");
+        setShowComment(true);
+      }}>2 · Review</button>
+      <button type="button" onClick={handleRunSandbox} disabled={isRunning}>3 · Run sample</button>
+      <button type="button" aria-label={expanded ? "Exit fullscreen" : "Expand demo"}
+        onClick={toggleDemo}>{expanded ? <Minimize2 size={16} /> : <Maximize2 size={16} />}</button>
+    </div>
+    <div className="demo-window relative mx-auto w-full max-w-4xl rounded-2xl border border-[#2d2152] bg-[#191034] shadow-[0_28px_70px_-20px_rgba(25,16,52,0.42),0_0_0_1px_rgba(124,58,237,0.12)] overflow-hidden transition-all duration-300">
       {/* Top Window Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] bg-[#221646] px-4 py-2.5 text-xs font-mono select-none">
         <div className="flex items-center gap-3">
           {/* macOS-style Dots */}
-          <div className="flex items-center gap-1.5" aria-hidden="true">
+          <div className="hidden sm:flex items-center gap-1.5" aria-hidden="true">
             <span className="h-3 w-3 rounded-full bg-[#ff5f56]/80 border border-[#e0443e]" />
             <span className="h-3 w-3 rounded-full bg-[#ffbd2e]/80 border border-[#dea123]" />
             <span className="h-3 w-3 rounded-full bg-[#27c93f]/80 border border-[#1aab29]" />
@@ -255,11 +298,11 @@ export function MultiplayerMockEditor() {
                   type="button"
                   role="tab"
                   aria-selected={isActive}
-                  onClick={() => setActiveFile(file)}
+                  onClick={() => switchFile(file)}
                   className={`rounded-md px-2.5 py-1 text-[11px] transition-all flex items-center gap-1.5 ${
                     isActive
                       ? "bg-white/[0.08] text-white border border-white/10 shadow-sm"
-                      : "text-zinc-500 hover:text-zinc-300 hover:bg-white/[0.03] border border-transparent"
+                      : "text-zinc-300 hover:text-white hover:bg-white/[0.03] border border-transparent"
                   }`}
                 >
                   <span>{file}</span>
@@ -304,7 +347,10 @@ export function MultiplayerMockEditor() {
 
           <button
             type="button"
-            onClick={() => setShowComment((prev) => !prev)}
+            onClick={() => {
+              switchFile("consensus.ts");
+              setShowComment(activeFile !== "consensus.ts" || !showComment);
+            }}
             className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] transition-colors ${
               showComment
                 ? "border-indigo-400/50 bg-indigo-500/15 text-indigo-200"
@@ -313,7 +359,7 @@ export function MultiplayerMockEditor() {
             title="Toggle inline code review comment"
           >
             <MessageSquare size={11} />
-            <span>1</span>
+            <span>{resolved ? "✓" : "1"}</span>
           </button>
 
           <button
@@ -332,11 +378,11 @@ export function MultiplayerMockEditor() {
         {activeFile === "consensus.ts" && (
           <>
             <div className="flex items-center gap-4">
-              <span className="w-6 shrink-0 text-right text-zinc-600 select-none">1</span>
+              <span className="w-6 shrink-0 text-right text-zinc-400 select-none">1</span>
               <span className="text-zinc-500 italic">// Confluo Real-Time CRDT State Machine</span>
             </div>
             <div className="flex items-center gap-4">
-              <span className="w-6 shrink-0 text-right text-zinc-600 select-none">2</span>
+              <span className="w-6 shrink-0 text-right text-zinc-400 select-none">2</span>
               <span>
                 <span className="text-indigo-400">import</span> {"{ "}
                 <span className="text-amber-300">createCluster</span>,{" "}
@@ -347,11 +393,11 @@ export function MultiplayerMockEditor() {
               </span>
             </div>
             <div className="flex items-center gap-4">
-              <span className="w-6 shrink-0 text-right text-zinc-600 select-none">3</span>
+              <span className="w-6 shrink-0 text-right text-zinc-400 select-none">3</span>
               <span />
             </div>
             <div className="flex items-center gap-4">
-              <span className="w-6 shrink-0 text-right text-zinc-600 select-none">4</span>
+              <span className="w-6 shrink-0 text-right text-zinc-400 select-none">4</span>
               <span>
                 <span className="text-indigo-400">export async function</span>{" "}
                 <span className="text-blue-400">broadcastHeartbeat</span>(
@@ -380,7 +426,7 @@ export function MultiplayerMockEditor() {
 
             {/* Inline Comment Thread Widget */}
             {showComment && (
-              <div className="my-2 ml-10 max-w-lg rounded-xl border border-indigo-500/30 bg-[#141622] p-3 text-xs font-sans shadow-lg">
+              <div className="demo-review my-2 ml-10 max-w-lg rounded-xl border border-indigo-500/30 bg-[#141622] p-3 text-xs font-sans shadow-lg">
                 <div className="flex items-center justify-between text-[11px] mb-1.5">
                   <div className="flex items-center gap-2">
                     <span className="flex h-4 w-4 items-center justify-center rounded-full bg-emerald-500 text-[9px] font-bold text-white">
@@ -389,12 +435,13 @@ export function MultiplayerMockEditor() {
                     <span className="font-semibold text-white">Alex</span>
                     <span className="font-mono text-zinc-500">Line 5 • just now</span>
                   </div>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-mono text-emerald-300">
-                    <CheckCircle2 size={10} />
-                    Open
-                  </span>
+                  <button className="text-emerald-300 inline-flex items-center gap-1" type="button"
+                    onClick={() => setResolved(!resolved)}>
+                    <CheckCircle2 size={12} />
+                    {resolved ? "Reopen comment" : "Resolve comment"}
+                  </button>
                 </div>
-                <p className="text-zinc-300 text-xs">
+                <p className={resolved ? "text-zinc-400 line-through" : "text-zinc-300 text-xs"}>
                   Let&apos;s parallelize <code className="font-mono text-indigo-300">syncState()</code> across healthy nodes so quorum settles under 5ms.
                 </p>
               </div>
@@ -445,7 +492,7 @@ export function MultiplayerMockEditor() {
                   className="relative pl-4 whitespace-pre text-left flex-1 cursor-text rounded hover:bg-white/[0.04] transition-colors"
                 >
                   <span className="text-zinc-200">{typedElena}</span>
-                  {typedAlex.length === 0 && (
+                  {!isUserEditingCode && (
                     <span className="relative inline-block align-middle ml-0.5">
                       <span className="inline-block w-[2px] h-4 bg-indigo-400 align-middle animate-pulse" />
                       <span className="absolute -top-5 left-0 rounded-sm bg-indigo-500 px-1.5 py-0.2 text-[9px] font-sans font-bold text-white shadow-sm pointer-events-none select-none tracking-tight">
@@ -458,7 +505,7 @@ export function MultiplayerMockEditor() {
             </div>
 
             <div className="flex items-center gap-4">
-              <span className="w-6 shrink-0 text-right text-zinc-600 select-none">7</span>
+              <span className="w-6 shrink-0 text-right text-zinc-400 select-none">7</span>
               <span>{"}"}</span>
             </div>
 
@@ -483,11 +530,11 @@ export function MultiplayerMockEditor() {
         {activeFile === "server.py" && (
           <>
             <div className="flex items-center gap-4">
-              <span className="w-6 shrink-0 text-right text-zinc-600 select-none">1</span>
+              <span className="w-6 shrink-0 text-right text-zinc-400 select-none">1</span>
               <span className="text-zinc-500 italic"># FastAPI Worker inside E2B Micro-VM</span>
             </div>
             <div className="flex items-center gap-4">
-              <span className="w-6 shrink-0 text-right text-zinc-600 select-none">2</span>
+              <span className="w-6 shrink-0 text-right text-zinc-400 select-none">2</span>
               <span>
                 <span className="text-indigo-400">from</span> fastapi{" "}
                 <span className="text-indigo-400">import</span>{" "}
@@ -495,18 +542,18 @@ export function MultiplayerMockEditor() {
               </span>
             </div>
             <div className="flex items-center gap-4">
-              <span className="w-6 shrink-0 text-right text-zinc-600 select-none">3</span>
+              <span className="w-6 shrink-0 text-right text-zinc-400 select-none">3</span>
               <span />
             </div>
             <div className="flex items-center gap-4">
-              <span className="w-6 shrink-0 text-right text-zinc-600 select-none">4</span>
+              <span className="w-6 shrink-0 text-right text-zinc-400 select-none">4</span>
               <span>
                 app = <span className="text-blue-400">FastAPI</span>(title=
                 <span className="text-emerald-300">&quot;confluo-runner&quot;</span>)
               </span>
             </div>
             <div className="flex items-center gap-4">
-              <span className="w-6 shrink-0 text-right text-zinc-600 select-none">5</span>
+              <span className="w-6 shrink-0 text-right text-zinc-400 select-none">5</span>
               <span className="text-amber-300">@app.get(&quot;/status&quot;)</span>
             </div>
             <div
@@ -594,7 +641,7 @@ export function MultiplayerMockEditor() {
 
       {/* Interactive Simulated Terminal Drawer */}
       {terminalOpen && (
-        <div className="border-t border-white/[0.08] bg-[#120a26] px-4 sm:px-6 py-3 font-mono text-[11px] text-left">
+        <div ref={terminal} role="log" className="demo-terminal border-t border-white/[0.08] bg-[#120a26] px-4 sm:px-6 py-3 font-mono text-[11px] text-left">
           <div className="flex items-center justify-between text-[#a39ac1] pb-2 mb-2 border-b border-white/[0.06]">
             <div className="flex items-center gap-2">
               <Terminal size={12} className="text-[#6ee7b7]" />
@@ -650,5 +697,6 @@ export function MultiplayerMockEditor() {
         <div>3 collaborators active</div>
       </div>
     </div>
+    </dialog>
   );
 }

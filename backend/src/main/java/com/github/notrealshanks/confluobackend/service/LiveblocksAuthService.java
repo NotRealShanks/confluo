@@ -91,6 +91,29 @@ public class LiveblocksAuthService {
         return requestToken(body);
     }
 
+    record Participant(String id, Map<String, Object> info) {}
+    record ActiveUsers(List<Participant> data) {}
+
+    // Return display names only. Multiple tabs can correspond to one person.
+    public List<String> activeNames(String room) {
+        try {
+            ActiveUsers users = restClient.get()
+                    .uri("/v2/rooms/{roomId}/active-users", room)
+                    .retrieve().body(ActiveUsers.class);
+            Map<String, String> names = new LinkedHashMap<>();
+            if (users != null && users.data() != null) {
+                for (Participant participant : users.data()) {
+                    Object value = participant.info() == null ? null : participant.info().get("name");
+                    names.putIfAbsent(participant.id(),
+                            value instanceof String name && !name.isBlank() ? name : "Collaborator");
+                }
+            }
+            return List.copyOf(names.values());
+        } catch (RestClientException e) {
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Presence unavailable");
+        }
+    }
+
     public void revokeRoomAccess(String room, String userId) {
         try {
             Map<String, Object> body = Map.of(

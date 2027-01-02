@@ -20,7 +20,7 @@ export function FeatureGridSection() {
             Capabilities
           </span>
           <h2 className="mt-3 font-display text-3xl sm:text-5xl font-medium tracking-[-0.025em] text-[#191034]">
-            Designed for engineering velocity
+            One place to build together
           </h2>
           <p className="mt-4 text-base text-[#686082] font-sans leading-relaxed">
             Everything your team needs to pair-program, review code inline, and execute in isolated cloud sandboxes—without leaving the browser.
@@ -30,7 +30,7 @@ export function FeatureGridSection() {
         {/* Asymmetric Bento Grid */}
         <div className="grid grid-cols-1 md:grid-cols-6 gap-5 sm:gap-6">
           {/* Card 1: Wide (4 cols) - Conflict-Free Multiplayer CRDT */}
-          <motion.div
+          <motion.div tabIndex={0}
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-40px" }}
@@ -50,7 +50,7 @@ export function FeatureGridSection() {
                 Conflict-Free Multiplayer CRDT
               </h3>
               <p className="mt-2.5 text-[15px] text-[#686082] leading-relaxed font-sans max-w-xl">
-                Backed by Yjs and Liveblocks WebSocket mesh. Experience zero merge conflicts, synchronized cursor awareness, and follow-mode navigation with immediate local feedback.
+                Work on the same file with shared cursors. Follow a teammate as they move through the project.
               </p>
             </div>
 
@@ -58,7 +58,7 @@ export function FeatureGridSection() {
             <div className="mt-7 rounded-xl border border-[#2d2152] bg-[#191034] p-4 font-mono text-xs space-y-2 shadow-inner">
               <div className="flex items-center justify-between text-[11px] text-[#a39ac1] pb-2 border-b border-white/10">
                 <span>workspace/consensus.ts</span>
-                <span className="text-[#6ee7b7]">● 3 peers synced (&lt;5ms)</span>
+                <span className="text-[#6ee7b7]">● 3 peers synced</span>
               </div>
               <div className="flex flex-wrap items-center gap-2 text-[#f4f3fb]">
                 <span className="text-[#686082]">12</span>
@@ -66,7 +66,7 @@ export function FeatureGridSection() {
                 <span className="inline-flex items-center gap-1 rounded bg-[#7c3aed]/35 border border-[#a78bfa]/50 px-1.5 py-0.5 text-[10px] text-[#ede9fe]">
                   Elena
                 </span>
-                <span className="text-[#fde68a]">electLeader()</span>
+                <span className="feature-command text-[#fde68a]">electLeader()</span>
                 <span className="inline-flex items-center gap-1 rounded bg-[#10b981]/25 border border-[#6ee7b7]/50 px-1.5 py-0.5 text-[10px] text-[#a7f3d0]">
                   Alex
                 </span>
@@ -75,7 +75,7 @@ export function FeatureGridSection() {
           </motion.div>
 
           {/* Card 2: Narrow (2 cols) - Hardware-Isolated E2B Sandboxes */}
-          <motion.div
+          <motion.div tabIndex={0}
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-40px" }}
@@ -99,7 +99,7 @@ export function FeatureGridSection() {
               </p>
             </div>
 
-            <div className="mt-6 flex flex-wrap gap-1.5 font-mono text-[10px]">
+            <div className="feature-languages mt-6 flex flex-wrap gap-1.5 font-mono text-[10px]">
               {["PY 3.12", "TS", "RUST", "GO", "C++20", "JAVA 25"].map((lang) => (
                 <span
                   key={lang}
@@ -112,7 +112,7 @@ export function FeatureGridSection() {
           </motion.div>
 
           {/* Card 3: 2 cols - Inline Gutter Discussions */}
-          <motion.div
+          <motion.div tabIndex={0}
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-40px" }}
@@ -132,7 +132,7 @@ export function FeatureGridSection() {
                 Inline Gutter Discussions
               </h3>
               <p className="mt-2.5 text-[15px] text-[#686082] leading-relaxed font-sans">
-                Anchor review threads directly to Monaco gutter lines. Pin suggestions and resolve discussions without switching apps.
+                Pin feedback to a line of code. Resolve the conversation when the change is ready.
               </p>
             </div>
 
@@ -140,7 +140,7 @@ export function FeatureGridSection() {
               <div className="flex items-center justify-between text-[10px] font-mono text-[#686082] mb-1">
                 <span>Line 42 • @elena</span>
                 <span className="inline-flex items-center gap-1 text-[#059669] font-semibold">
-                  <CheckCircle2 size={10} /> Resolved
+                  <CheckCircle2 className="feature-result" size={10} /> Resolved
                 </span>
               </div>
               <p className="text-[#191034] text-[12px]">
@@ -150,7 +150,7 @@ export function FeatureGridSection() {
           </motion.div>
 
           {/* Card 4: 2 cols - Integrated Terminal & Live Preview */}
-          <motion.div
+          <motion.div tabIndex={0}
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-40px" }}
@@ -170,18 +170,18 @@ export function FeatureGridSection() {
                 Terminal &amp; Live Browser Preview
               </h3>
               <p className="mt-2.5 text-[15px] text-[#686082] leading-relaxed font-sans">
-                Multi-tab VS Code-style virtual terminal paired with a sandboxed HTML/CSS/JS live preview iframe.
+                Run commands in separate tabs and preview web pages beside your code.
               </p>
             </div>
 
             <div className="mt-6 rounded-xl bg-[#191034] p-3 font-mono text-[11px] text-[#c4b5fd]">
-              <div className="text-white">$ g++ main.cpp -O2 &amp;&amp; ./a.out</div>
-              <div className="text-[#6ee7b7] mt-1">✓ Compiled &amp; exited (0) in 410ms</div>
+              <div className="feature-command text-white">$ g++ main.cpp -O2 &amp;&amp; ./a.out</div>
+              <div className="feature-result text-[#6ee7b7] mt-1">✓ Compiled &amp; exited (0) in 410ms</div>
             </div>
           </motion.div>
 
           {/* Card 5: 2 cols - Crash-Resilient Auto-Recovery */}
-          <motion.div
+          <motion.div tabIndex={0}
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-40px" }}
@@ -201,18 +201,18 @@ export function FeatureGridSection() {
                 Crash-Resilient Draft Persistence
               </h3>
               <p className="mt-2.5 text-[15px] text-[#686082] leading-relaxed font-sans">
-                Client-side IndexedDB snapshots paired with backend draft recovery protect every keystroke across network drops.
+                Local snapshots and draft recovery help you pick up where you left off after a disconnect.
               </p>
             </div>
 
             <div className="mt-6 flex items-center justify-between rounded-xl border border-[#e4e7d4] bg-[#f4f6eb] px-3 py-2.5 font-mono text-[11px]">
               <span className="text-[#514969]">IndexedDB Snapshot</span>
-              <span className="text-[#059669] font-semibold">0 bytes lost</span>
+              <span className="feature-result text-[#059669] font-semibold">Saved locally</span>
             </div>
           </motion.div>
 
           {/* Card 6: Wide (6 cols) */}
-          <motion.div
+          <motion.div tabIndex={0}
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-40px" }}
@@ -232,7 +232,7 @@ export function FeatureGridSection() {
                 Granular Roles &amp; Guest Links
               </h3>
               <p className="mt-2 text-[15px] text-[#686082] leading-relaxed font-sans">
-                Manage project rosters with strict Owner, Editor, and Viewer privileges. Generate time-limited, cryptographic share links for friction-free guest code reviews.
+                Choose who can edit or view each project. Send a time-limited link for a guest review.
               </p>
             </div>
 
